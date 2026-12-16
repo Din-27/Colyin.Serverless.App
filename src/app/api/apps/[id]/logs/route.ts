@@ -128,7 +128,23 @@ export async function GET(
     });
 
     try {
-      const container = docker.getContainer(containerId);
+      let container = docker.getContainer(containerId);
+      try {
+        await container.inspect();
+      } catch {
+        // Stale containerId: re-discover active container by slug/id/label
+        const containers = await docker.listContainers({ all: true });
+        const found = containers.find(
+          (c) =>
+            c.Names?.some((n) => n.includes(app.slug) || n.includes(app.id)) ||
+            c.Labels?.["app-id"] === app.id
+        );
+        if (found) {
+          containerId = found.Id;
+          container = docker.getContainer(containerId);
+        }
+      }
+
       logStream = await container.logs({
         follow: true,
         stdout: true,
