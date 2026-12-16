@@ -48,6 +48,7 @@ services:
       - AUTO_CERTBOT=${AUTO_CERTBOT:-true}
       - ACME_EMAIL=${ACME_EMAIL:-}
       - PUBLIC_IP=${PUBLIC_IP:-}
+      - PUBLIC_PORT=${PORT:-${COLYIN_PORT:-3050}}
       - WILDCARD_DOMAIN=${WILDCARD_DOMAIN:-}
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock"

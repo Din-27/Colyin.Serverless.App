@@ -17,7 +17,7 @@ function resolvePublicWebhookUrl(reqOrigin?: string): string | null {
 
   const publicIp = process.env.PUBLIC_IP?.trim();
   if (publicIp && publicIp !== "127.0.0.1" && publicIp !== "localhost") {
-    const port = process.env.PORT || "3050";
+    const port = process.env.PUBLIC_PORT || process.env.PORT || "3050";
     return `http://${publicIp}:${port}/api/webhooks/github`;
   }
 
