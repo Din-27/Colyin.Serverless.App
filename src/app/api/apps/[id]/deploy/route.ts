@@ -27,6 +27,7 @@ import {
 } from "@/lib/engine/nativeRunner";
 import { ensureNativeProxyRunning } from "@/lib/engine/nativeProxy";
 import { provisionHostCertbot } from "@/lib/engine/hostSsl";
+import { ensureGitHubWebhook } from "@/lib/engine/githubWebhook";
 import EventEmitter from "events";
 import fs from "fs";
 import path from "path";
@@ -72,6 +73,12 @@ export async function POST(
         commitMessage: "Deployment triggered via console",
       },
     });
+
+    // Ensure GitHub push webhook is registered for existing/redeployed apps
+    if (app.repositoryUrl) {
+      const reqOrigin = req.headers.get("origin") || undefined;
+      ensureGitHubWebhook(app.repositoryUrl, reqOrigin).catch(() => {});
+    }
 
     // Run async build pipeline in background
     runBuildPipeline(app, deployment.id, deployVersion).catch((err) => {
