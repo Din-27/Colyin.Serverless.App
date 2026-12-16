@@ -2,7 +2,8 @@ import { db } from "@/lib/db";
 import { decryptSecret } from "./crypto";
 
 function parseGitHubOwnerRepo(repoUrl: string): { owner: string; repo: string } | null {
-  const match = repoUrl.match(/github\.com[:/]([^/]+)\/([^/.]+)(?:\.git)?/i);
+  const cleaned = repoUrl.trim().replace(/\/+$/, "").replace(/\.git$/i, "");
+  const match = cleaned.match(/github\.com[:/]([^/]+)\/([^/]+)$/i);
   if (!match) return null;
   return { owner: match[1], repo: match[2] };
 }
