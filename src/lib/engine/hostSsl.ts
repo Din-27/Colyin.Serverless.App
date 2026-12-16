@@ -48,6 +48,32 @@ export async function provisionHostCertbot(
 
   // 1. Try Docker nsenter host execution (if inside container with docker.sock)
   try {
+    const upstreamPort = process.env.HTTP_PORT || "8080";
+    const safeDomain = domain.replace(/[^a-zA-Z0-9.-]/g, "");
+    const nginxConfPath = `/etc/nginx/sites-available/${safeDomain}.conf`;
+    const nginxEnabledPath = `/etc/nginx/sites-enabled/${safeDomain}.conf`;
+
+    const hostScript = [
+      `if [ ! -f "${nginxConfPath}" ]; then`,
+      `  cat <<'EOF' > "${nginxConfPath}"`,
+      `server {`,
+      `    listen 80;`,
+      `    server_name ${safeDomain};`,
+      `    location / {`,
+      `        proxy_pass http://127.0.0.1:${upstreamPort};`,
+      `        proxy_set_header Host \\$host;`,
+      `        proxy_set_header X-Real-IP \\$remote_addr;`,
+      `        proxy_set_header X-Forwarded-For \\$proxy_add_x_forwarded_for;`,
+      `        proxy_set_header X-Forwarded-Proto \\$scheme;`,
+      `    }`,
+      `}`,
+      `EOF`,
+      `  ln -sf "${nginxConfPath}" "${nginxEnabledPath}"`,
+      `  nginx -t && systemctl reload nginx`,
+      `fi`,
+      `certbot --nginx -d ${safeDomain} --non-interactive --agree-tos -m ${email} --redirect`,
+    ].join("\n");
+
     const certbotCmd = [
       "nsenter",
       "-t",
@@ -56,18 +82,12 @@ export async function provisionHostCertbot(
       "-u",
       "-n",
       "-i",
-      "certbot",
-      "--nginx",
-      "-d",
-      domain,
-      "--non-interactive",
-      "--agree-tos",
-      "-m",
-      email,
-      "--redirect",
+      "sh",
+      "-c",
+      hostScript,
     ];
 
-    await log(`Triggering host certbot runner: certbot --nginx -d ${domain}`);
+    await log(`Triggering host Nginx + certbot runner for ${safeDomain} (-> :${upstreamPort})`);
 
     const container = await docker.createContainer({
       Image: "alpine:latest",
