@@ -66,129 +66,120 @@ export async function GET(
       } catch {}
     };
 
-    // Initial event
-    await writeEvent("init", {
-      appId: app.id,
-      appName: app.name,
-      containerId: containerId || null,
-      status: activeDeployment?.status || "STOPPED",
-      dockerOnline: dockerStatus.online,
-    });
-
-    // If Docker is offline or no container exists yet
-    if (!dockerStatus.online || !containerId) {
-      const now = new Date().toISOString();
-      if (!dockerStatus.online) {
-        await writeEvent("log", {
-          text: `[${now}] [SYSTEM] Docker daemon is currently offline (Local Standalone Mode active).`,
-          stream: "stdout",
-        });
-        await writeEvent("log", {
-          text: `[${now}] [SYSTEM] Service is routed directly via internal proxy on port :${app.internalPort}`,
-          stream: "stdout",
-        });
-      } else {
-        await writeEvent("log", {
-          text: `[${now}] [SYSTEM] No active container detected for ${app.name}. Click 'Deploy' or 'Restart' to launch service.`,
-          stream: "stderr",
-        });
-      }
-
-      await writeEvent("status", { status: "IDLE" });
-      try {
-        await writer.close();
-      } catch {}
-
-      return new Response(responseStream.readable, {
-        headers: {
-          "Content-Type": "text/event-stream",
-          "Cache-Control": "no-cache, no-transform",
-          Connection: "keep-alive",
-          "X-Accel-Buffering": "no",
-        },
-      });
-    }
-
-    // Attach to Docker container log stream
-    let logStream: any = null;
-
-    const cleanup = () => {
-      try {
-        if (logStream && typeof logStream.destroy === "function") {
-          logStream.destroy();
-        }
-      } catch {}
-      try {
-        writer.close();
-      } catch {}
-    };
-
-    req.signal.addEventListener("abort", () => {
-      cleanup();
-    });
-
-    try {
-      let container = docker.getContainer(containerId);
-      try {
-        await container.inspect();
-      } catch {
-        // Stale containerId: re-discover active container by slug/id/label
-        const containers = await docker.listContainers({ all: true });
-        const found = containers.find(
-          (c) =>
-            c.Names?.some((n) => n.includes(app.slug) || n.includes(app.id)) ||
-            c.Labels?.["app-id"] === app.id
-        );
-        if (found) {
-          containerId = found.Id;
-          container = docker.getContainer(containerId);
-        }
-      }
-
-      logStream = await container.logs({
-        follow: true,
-        stdout: true,
-        stderr: true,
-        tail,
-        timestamps: true,
+    // Attach to Docker container log stream asynchronously so Response returns immediately
+    (async () => {
+      await writeEvent("init", {
+        appId: app.id,
+        appName: app.name,
+        containerId: containerId || null,
+        status: activeDeployment?.status || "STOPPED",
+        dockerOnline: dockerStatus.online,
       });
 
-      logStream.on("data", async (chunk: Buffer) => {
+      if (!dockerStatus.online || !containerId) {
+        const now = new Date().toISOString();
+        if (!dockerStatus.online) {
+          await writeEvent("log", {
+            text: `[${now}] [SYSTEM] Docker daemon is currently offline (Local Standalone Mode active).`,
+            stream: "stdout",
+          });
+          await writeEvent("log", {
+            text: `[${now}] [SYSTEM] Service is routed directly via internal proxy on port :${app.internalPort}`,
+            stream: "stdout",
+          });
+        } else {
+          await writeEvent("log", {
+            text: `[${now}] [SYSTEM] No active container detected for ${app.name}. Click 'Deploy' or 'Restart' to launch service.`,
+            stream: "stderr",
+          });
+        }
+
+        await writeEvent("status", { status: "IDLE" });
         try {
-          const parsed = parseDockerLogChunk(chunk);
-          for (const item of parsed) {
-            const rawLines = item.text.split("\n");
-            for (const line of rawLines) {
-              if (line.trim().length > 0) {
-                await writeEvent("log", {
-                  text: line,
-                  stream: item.stream,
-                  timestamp: Date.now(),
-                });
+          await writer.close();
+        } catch {}
+        return;
+      }
+
+      let logStream: any = null;
+
+      const cleanup = () => {
+        try {
+          if (logStream && typeof logStream.destroy === "function") {
+            logStream.destroy();
+          }
+        } catch {}
+        try {
+          writer.close();
+        } catch {}
+      };
+
+      req.signal.addEventListener("abort", () => {
+        cleanup();
+      });
+
+      try {
+        let container = docker.getContainer(containerId);
+        try {
+          await container.inspect();
+        } catch {
+          const containers = await docker.listContainers({ all: true });
+          const found = containers.find(
+            (c) =>
+              c.Names?.some((n) => n.includes(app.slug) || n.includes(app.id)) ||
+              c.Labels?.["app-id"] === app.id
+          );
+          if (found) {
+            containerId = found.Id;
+            container = docker.getContainer(containerId);
+          }
+        }
+
+        logStream = await container.logs({
+          follow: true,
+          stdout: true,
+          stderr: true,
+          tail,
+          timestamps: true,
+        });
+
+        logStream.on("data", async (chunk: Buffer) => {
+          try {
+            const parsed = parseDockerLogChunk(chunk);
+            for (const item of parsed) {
+              const rawLines = item.text.split("\n");
+              for (const line of rawLines) {
+                if (line.trim().length > 0) {
+                  await writeEvent("log", {
+                    text: line,
+                    stream: item.stream,
+                    timestamp: Date.now(),
+                  });
+                }
               }
             }
+          } catch (err) {
+            console.error("Error processing docker log stream chunk:", err);
           }
-        } catch (err) {
-          console.error("Error processing docker log stream chunk:", err);
-        }
-      });
+        });
 
-      logStream.on("error", async (err: any) => {
-        await writeEvent("error", { message: err?.message || "Container stream error" });
-        cleanup();
-      });
+        logStream.on("error", async (err: any) => {
+          await writeEvent("error", { message: err?.message || "Container stream error" });
+          cleanup();
+        });
 
-      logStream.on("end", async () => {
-        await writeEvent("complete", { message: "Container stream closed" });
+        logStream.on("end", async () => {
+          await writeEvent("complete", { message: "Container stream closed" });
+          cleanup();
+        });
+      } catch (err: any) {
+        await writeEvent("log", {
+          text: `[ERROR] Failed to attach to container logs (${containerId.slice(0, 12)}): ${err.message}`,
+          stream: "stderr",
+        });
         cleanup();
-      });
-    } catch (err: any) {
-      await writeEvent("log", {
-        text: `[ERROR] Failed to attach to container logs (${containerId.slice(0, 12)}): ${err.message}`,
-        stream: "stderr",
-      });
-      cleanup();
-    }
+      }
+    })();
 
     return new Response(responseStream.readable, {
       headers: {
