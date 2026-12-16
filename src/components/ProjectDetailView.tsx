@@ -216,14 +216,15 @@ export function ProjectDetailView({
                 >
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <Link
                           href={`/apps/${app.id}`}
-                          className="font-semibold text-foreground hover:text-primary transition-colors"
+                          className="font-semibold text-foreground hover:text-primary transition-colors block truncate"
+                          title={app.name}
                         >
                           {app.name}
                         </Link>
-                        <p className="text-xs text-muted-foreground font-mono mt-0.5">
+                        <p className="text-xs text-muted-foreground font-mono mt-0.5 truncate">
                           Port {app.internalPort} &bull; {app.buildPack}
                         </p>
                       </div>
