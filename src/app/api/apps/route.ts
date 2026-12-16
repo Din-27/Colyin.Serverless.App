@@ -7,6 +7,7 @@ import {
 } from "@/lib/engine/domains";
 import { validatePort, findNextAvailablePort } from "@/lib/engine/ports";
 import { ensureGitHubWebhook } from "@/lib/engine/githubWebhook";
+import { encryptSecret } from "@/lib/engine/crypto";
 
 export async function GET(req: Request) {
   try {
@@ -49,6 +50,7 @@ export async function POST(req: Request) {
       cpuLimit = 1.0,
       memoryLimitMb = 512,
       domain,
+      envVariables,
     } = body;
 
     if (!projectId || !name || !repositoryUrl) {
@@ -108,6 +110,25 @@ export async function POST(req: Request) {
         domains: true,
       },
     });
+
+    // Save initial environment variables if provided during creation
+    if (Array.isArray(envVariables) && envVariables.length > 0) {
+      const validEnvs = envVariables.filter((e: any) => e?.key && typeof e.key === "string" && e.key.trim().length > 0);
+      if (validEnvs.length > 0) {
+        await db.environmentVariable.createMany({
+          data: validEnvs.map((e: any) => {
+            const { ciphertext, iv, authTag } = encryptSecret(String(e.value ?? ""));
+            return {
+              applicationId: app.id,
+              key: e.key.trim(),
+              encryptedVal: ciphertext,
+              iv,
+              authTag,
+            };
+          }),
+        });
+      }
+    }
 
     const reqOrigin = req.headers.get("origin") || undefined;
     const webhookResult = await ensureGitHubWebhook(repositoryUrl, reqOrigin);
