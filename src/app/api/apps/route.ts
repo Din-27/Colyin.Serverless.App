@@ -6,6 +6,7 @@ import {
   sanitizeDomain,
 } from "@/lib/engine/domains";
 import { validatePort, findNextAvailablePort } from "@/lib/engine/ports";
+import { ensureGitHubWebhook } from "@/lib/engine/githubWebhook";
 
 export async function GET(req: Request) {
   try {
@@ -108,7 +109,10 @@ export async function POST(req: Request) {
       },
     });
 
-    return NextResponse.json({ success: true, app }, { status: 201 });
+    const reqOrigin = req.headers.get("origin") || undefined;
+    const webhookResult = await ensureGitHubWebhook(repositoryUrl, reqOrigin);
+
+    return NextResponse.json({ success: true, app, webhook: webhookResult }, { status: 201 });
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err.message },
