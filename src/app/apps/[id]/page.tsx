@@ -96,9 +96,8 @@ export default async function ApplicationDetailPage({
                     </span>
                   </HoverCardTrigger>
                   <HoverCardContent className="w-60 text-xs space-y-1">
-                    <div className="font-semibold text-foreground flex items-center gap-1.5">
-                      <GitBranch className="w-3.5 h-3.5 text-primary" />
-                      <span>Tracked Branch</span>
+                    <div className="font-semibold text-foreground">
+                      Tracked Branch
                     </div>
                     <div className="text-[11px] text-muted-foreground">
                       Deployments are pulled from branch <code className="font-mono text-foreground font-semibold bg-muted px-1 py-0.5 rounded">{app.branch}</code>.
@@ -116,9 +115,8 @@ export default async function ApplicationDetailPage({
                         </span>
                       </HoverCardTrigger>
                       <HoverCardContent className="w-64 text-xs space-y-1">
-                        <div className="font-semibold text-foreground flex items-center gap-1.5">
-                          <GitCommit className="w-3.5 h-3.5 text-primary" />
-                          <span>Active Commit SHA</span>
+                        <div className="font-semibold text-foreground">
+                          Active Commit SHA
                         </div>
                         <div className="text-[11px] text-muted-foreground font-mono break-all bg-muted p-1 rounded">
                           {activeDeployment.commitHash}
@@ -162,9 +160,8 @@ export default async function ApplicationDetailPage({
                 </Button>
               </HoverCardTrigger>
               <HoverCardContent className="w-64 text-xs space-y-1">
-                <div className="font-semibold text-foreground flex items-center gap-1.5">
-                  <Globe className="w-3.5 h-3.5 text-primary" />
-                  <span>Live Endpoint Access</span>
+                <div className="font-semibold text-foreground">
+                  Live Endpoint Access
                 </div>
                 <div className="text-[11px] text-muted-foreground">Launch the active web application endpoint in a new browser tab.</div>
               </HoverCardContent>
