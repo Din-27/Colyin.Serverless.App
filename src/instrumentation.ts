@@ -3,8 +3,14 @@ export async function register() {
     // Safe auto-migration for newly added columns across existing sqlite databases
     try {
       const { db } = await import("@/lib/db");
-      await db.$executeRawUnsafe(`ALTER TABLE "Application" ADD COLUMN "version" TEXT DEFAULT 'v1.0.0'`).catch(() => {});
-      await db.$executeRawUnsafe(`ALTER TABLE "Deployment" ADD COLUMN "version" TEXT`).catch(() => {});
+      const appCols = await db.$queryRawUnsafe<Array<{ name: string }>>(`PRAGMA table_info("Application")`);
+      if (!appCols.some((c) => c.name === "version")) {
+        await db.$executeRawUnsafe(`ALTER TABLE "Application" ADD COLUMN "version" TEXT DEFAULT 'v1.0.0'`).catch(() => {});
+      }
+      const depCols = await db.$queryRawUnsafe<Array<{ name: string }>>(`PRAGMA table_info("Deployment")`);
+      if (!depCols.some((c) => c.name === "version")) {
+        await db.$executeRawUnsafe(`ALTER TABLE "Deployment" ADD COLUMN "version" TEXT`).catch(() => {});
+      }
     } catch {}
 
     const { ensureDefaultAdmin } = await import("@/lib/auth");
