@@ -70,11 +70,10 @@ export function TabEnvironment() {
       if (eqIdx <= 0) continue;
       const key = cleaned.slice(0, eqIdx).trim();
       let value = cleaned.slice(eqIdx + 1).trim();
-      if (
-        (value.startsWith('"') && value.endsWith('"') && value.length >= 2) ||
-        (value.startsWith("'") && value.endsWith("'") && value.length >= 2)
-      ) {
-        value = value.slice(1, -1);
+      if (value.startsWith('"') && value.endsWith('"') && value.length >= 2) {
+        value = value.slice(1, -1).replace(/\\"/g, '"').replace(/\\n/g, "\n");
+      } else if (value.startsWith("'") && value.endsWith("'") && value.length >= 2) {
+        value = value.slice(1, -1).replace(/\\'/g, "'");
       }
       if (key) result.push({ key, value });
     }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { removeContainer } from "@/lib/engine/docker";
+import { removeHostCertbot } from "@/lib/engine/hostSsl";
 
 export async function GET(
   req: Request,
@@ -58,6 +59,9 @@ export async function DELETE(
         deployments: {
           select: { containerId: true },
         },
+        domains: {
+          select: { host: true },
+        },
       },
     });
 
@@ -73,6 +77,11 @@ export async function DELETE(
       if (dep.containerId) {
         await removeContainer(dep.containerId);
       }
+    }
+
+    // Clean up host Nginx sites-available/sites-enabled & SSL certs for all app domains
+    for (const d of app.domains) {
+      await removeHostCertbot(d.host).catch(() => {});
     }
 
     // Delete application from database (cascades to deployments, env, domains, volumes)

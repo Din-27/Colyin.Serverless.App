@@ -154,3 +154,47 @@ export async function provisionHostCertbot(
   return { success: false, message: "Provision completed with notices" };
 }
 
+/**
+ * Removes host Nginx site-available/site-enabled config and Let's Encrypt certificate
+ * for a deleted application domain.
+ */
+export async function removeHostCertbot(domain: string): Promise<void> {
+  if (
+    !domain ||
+    domain === "localhost" ||
+    domain === "127.0.0.1" ||
+    /^\d+\.\d+\.\d+\.\d+$/.test(domain)
+  ) {
+    return;
+  }
+
+  const safeDomain = domain.replace(/[^a-zA-Z0-9.-]/g, "");
+  if (!safeDomain) return;
+
+  const nginxConfPath = `/etc/nginx/sites-available/${safeDomain}.conf`;
+  const nginxEnabledPath = `/etc/nginx/sites-enabled/${safeDomain}.conf`;
+
+  const hostScript = [
+    `rm -f "${nginxEnabledPath}" "${nginxConfPath}"`,
+    `if command -v nginx >/dev/null 2>&1; then nginx -t && systemctl reload nginx || true; fi`,
+    `if command -v certbot >/dev/null 2>&1; then certbot delete --cert-name "${safeDomain}" --non-interactive || true; fi`,
+  ].join("\n");
+
+  try {
+    const container = await docker.createContainer({
+      Image: "alpine:latest",
+      Cmd: ["nsenter", "-t", "1", "-m", "-u", "-n", "-i", "sh", "-c", hostScript],
+      HostConfig: {
+        Privileged: true,
+        PidMode: "host",
+        NetworkMode: "host",
+        AutoRemove: true,
+      },
+    });
+    await container.start();
+    await container.wait().catch(() => {});
+  } catch {
+    await execAsync(hostScript).catch(() => {});
+  }
+}
+
