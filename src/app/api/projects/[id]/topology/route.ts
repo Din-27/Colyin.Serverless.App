@@ -141,6 +141,21 @@ export async function GET(
       }
     }
 
+    // Development mock fallback when no real Docker/TCP connections exist locally
+    if (process.env.NODE_ENV === "development" && edges.length === 0 && project.applications.length > 0 && project.addons.length > 0) {
+      project.applications.forEach((app, appIdx) => {
+        project.addons.forEach((addon, addonIdx) => {
+          const isActive = appIdx === 0 && addonIdx === 0;
+          edges.push({
+            appId: app.id,
+            addonId: addon.id,
+            status: isActive ? "ACTIVE" : "CONFIGURED",
+            reason: isActive ? "Mock TCP :5432 + Env (Dev)" : "Mock Env configured (Dev)",
+          });
+        });
+      });
+    }
+
     return NextResponse.json({ success: true, edges });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });

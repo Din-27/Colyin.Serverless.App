@@ -86,6 +86,36 @@ export async function GET() {
       });
     }
 
+    // Development mock fallback when Docker/native tasks are empty locally
+    if (process.env.NODE_ENV === "development" && tasks.length === 0) {
+      tasks.push(
+        {
+          id: "mock-container-api-01",
+          name: "mock-backend-api",
+          type: "CONTAINER",
+          status: "RUNNING",
+          detail: "node:20-alpine • Up 2 hours (Dev Mock)",
+          ports: "8080->8080/tcp",
+        },
+        {
+          id: "mock-native-web-02",
+          name: "mock-static-web",
+          type: "NATIVE_PROCESS",
+          status: "RUNNING",
+          detail: "Native Runner • Uptime 1420s (Dev Mock)",
+          ports: ":3001",
+          pid: 12480,
+        },
+        {
+          id: "mock-build-worker-03",
+          name: "mock-worker-service",
+          type: "DEPLOYMENT",
+          status: "BUILDING",
+          detail: "Branch: main • a1b2c3d (Dev Mock)",
+        }
+      );
+    }
+
     return NextResponse.json({
       success: true,
       dockerOnline: dockerStatus.online,
