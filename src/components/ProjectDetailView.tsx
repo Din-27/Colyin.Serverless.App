@@ -16,6 +16,7 @@ import {
   Lock,
   LayoutGrid,
   List,
+  Workflow,
   Activity,
   ArrowUpRight,
 } from "lucide-react";
@@ -33,6 +34,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card";
+import { ProjectCanvasBoard } from "@/components/ProjectCanvasBoard";
 import { cn } from "@/lib/utils";
 
 interface ApplicationDomain {
@@ -88,19 +90,19 @@ export function ProjectDetailView({
 }: {
   project: ProjectData;
 }) {
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [viewMode, setViewMode] = useState<"canvas" | "grid" | "list">("grid");
 
   // Persist view preference in localStorage
   useEffect(() => {
     try {
       const saved = localStorage.getItem("project-detail-view-mode");
-      if (saved === "grid" || saved === "list") {
+      if (saved === "canvas" || saved === "grid" || saved === "list") {
         setViewMode(saved);
       }
     } catch {}
   }, []);
 
-  const handleSetViewMode = (mode: "grid" | "list") => {
+  const handleSetViewMode = (mode: "canvas" | "grid" | "list") => {
     setViewMode(mode);
     try {
       localStorage.setItem("project-detail-view-mode", mode);
@@ -134,6 +136,20 @@ export function ProjectDetailView({
         <div className="flex flex-wrap items-center gap-2.5">
           {/* View Mode Toggle Button */}
           <div className="flex items-center gap-1 bg-secondary/80 p-1 rounded-lg border border-border mr-1">
+            <Button
+              variant={viewMode === "canvas" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => handleSetViewMode("canvas")}
+              className={cn(
+                "h-7 px-2.5 text-xs gap-1.5 cursor-pointer",
+                viewMode === "canvas"
+                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Workflow className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Canvas</span>
+            </Button>
             <Button
               variant={viewMode === "grid" ? "default" : "ghost"}
               size="sm"
@@ -177,6 +193,14 @@ export function ProjectDetailView({
 
       {/* Railway-style Dot-Grid Service Canvas */}
       <div className="rounded-2xl border border-border/80 bg-background p-5 sm:p-6 space-y-8 bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:20px_20px]">
+      {viewMode === "canvas" ? (
+        <ProjectCanvasBoard
+          projectId={project.id}
+          applications={project.applications}
+          addons={project.addons}
+        />
+      ) : (
+      <>
       {/* Applications Section */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
@@ -580,6 +604,8 @@ export function ProjectDetailView({
           </div>
         )}
       </div>
+      </>
+      )}
       </div>
     </div>
   );
