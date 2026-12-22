@@ -90,7 +90,7 @@ export function ProjectDetailView({
 }: {
   project: ProjectData;
 }) {
-  const [viewMode, setViewMode] = useState<"canvas" | "grid" | "list">("grid");
+  const [viewMode, setViewMode] = useState<"canvas" | "grid" | "list">("canvas");
 
   // Persist view preference in localStorage
   useEffect(() => {
