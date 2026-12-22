@@ -14,6 +14,8 @@ import {
   HardDrive,
   LayoutGrid,
   List,
+  Workflow,
+  RotateCcw,
 } from "lucide-react";
 import { CreateProjectModal } from "@/components/CreateProjectModal";
 import {
@@ -103,22 +105,41 @@ function getProjectMetrics(project: ProjectItem) {
 }
 
 export function ProjectsCanvas({ projects, user }: ProjectsCanvasProps) {
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [viewMode, setViewMode] = useState<"canvas" | "grid" | "list">("grid");
+  const [canvasPositions, setCanvasPositions] = useState<Record<string, { x: number; y: number }>>({});
+  const [draggingId, setDraggingId] = useState<{
+    id: string;
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+  } | null>(null);
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem("colyin-projects-view");
-      if (saved === "grid" || saved === "list") {
+      if (saved === "canvas" || saved === "grid" || saved === "list") {
         setViewMode(saved);
+      }
+      const savedPos = localStorage.getItem("colyin-root-canvas-pos");
+      if (savedPos) {
+        setCanvasPositions(JSON.parse(savedPos));
       }
     } catch {}
   }, []);
 
-  const handleToggleView = (mode: "grid" | "list") => {
+  const handleToggleView = (mode: "canvas" | "grid" | "list") => {
     setViewMode(mode);
     try {
       localStorage.setItem("colyin-projects-view", mode);
     } catch {}
+  };
+
+  const getPos = (id: string, idx: number) => {
+    if (canvasPositions[id]) return canvasPositions[id];
+    const col = idx % 3;
+    const row = Math.floor(idx / 3);
+    return { x: 24 + col * 320, y: 24 + row * 190 };
   };
 
   return (
@@ -136,8 +157,20 @@ export function ProjectsCanvas({ projects, user }: ProjectsCanvasProps) {
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Grid vs List View Switcher */}
+          {/* Canvas vs Grid vs List View Switcher */}
           <div className="flex items-center p-0.5 rounded-lg border border-border bg-muted/60 shadow-2xs">
+            <Button
+              variant={viewMode === "canvas" ? "secondary" : "ghost"}
+              size="icon"
+              onClick={() => handleToggleView("canvas")}
+              className={cn(
+                "h-8 w-8 rounded-md transition-all",
+                viewMode === "canvas" ? "bg-background text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"
+              )}
+              title="Canvas Drag & Drop View"
+            >
+              <Workflow className="w-4 h-4" />
+            </Button>
             <Button
               variant={viewMode === "grid" ? "secondary" : "ghost"}
               size="icon"
@@ -184,6 +217,88 @@ export function ProjectsCanvas({ projects, user }: ProjectsCanvasProps) {
             <CreateProjectModal />
           </div>
         </Card>
+      ) : viewMode === "canvas" ? (
+        /* CANVAS DRAG & DROP VIEW */
+        <div className="space-y-3">
+          <div className="flex justify-end">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setCanvasPositions({});
+                try {
+                  localStorage.removeItem("colyin-root-canvas-pos");
+                } catch {}
+              }}
+              className="h-7 px-2.5 text-xs gap-1.5 cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset Layout</span>
+            </Button>
+          </div>
+          <div
+            onPointerMove={(e) => {
+              if (!draggingId) return;
+              const dx = e.clientX - draggingId.startX;
+              const dy = e.clientY - draggingId.startY;
+              setCanvasPositions((prev) => ({
+                ...prev,
+                [draggingId.id]: {
+                  x: Math.max(12, draggingId.origX + dx),
+                  y: Math.max(12, draggingId.origY + dy),
+                },
+              }));
+            }}
+            onPointerUp={() => {
+              if (!draggingId) return;
+              try {
+                localStorage.setItem("colyin-root-canvas-pos", JSON.stringify(canvasPositions));
+              } catch {}
+              setDraggingId(null);
+            }}
+            className="relative w-full min-h-[520px] overflow-auto rounded-2xl border border-border bg-background p-4 select-none bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:20px_20px]"
+          >
+            {projects.map((project, idx) => {
+              const pos = getPos(project.id, idx);
+              const metrics = getProjectMetrics(project);
+              return (
+                <div
+                  key={project.id}
+                  onPointerDown={(e) => {
+                    if ((e.target as HTMLElement).closest("a, button")) return;
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    setDraggingId({
+                      id: project.id,
+                      startX: e.clientX,
+                      startY: e.clientY,
+                      origX: pos.x,
+                      origY: pos.y,
+                    });
+                  }}
+                  style={{ left: `${pos.x}px`, top: `${pos.y}px`, width: "296px" }}
+                  className="absolute rounded-xl border border-border bg-card p-4 shadow-sm hover:shadow-md hover:border-foreground/30 transition-shadow cursor-grab active:cursor-grabbing"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <Link
+                      href={`/projects/${project.id}`}
+                      className="font-semibold text-sm text-foreground hover:text-primary truncate"
+                    >
+                      {project.name}
+                    </Link>
+                    <ArrowUpRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                  </div>
+                  <p className="text-xs text-muted-foreground line-clamp-1 mt-1">
+                    {project.description || "No description provided."}
+                  </p>
+                  <div className="mt-3 pt-2.5 border-t border-border/60 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+                    <span>{metrics.activeServices} services</span>
+                    <span>{metrics.totalCores} CPU &bull; {metrics.formattedMemory}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       ) : viewMode === "grid" ? (
         /* GRID VIEW */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
