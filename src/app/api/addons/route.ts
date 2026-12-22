@@ -110,6 +110,17 @@ export async function POST(req: Request) {
         data: { containerId: res.containerId, status: "RUNNING" },
       });
     } catch (dockerErr: any) {
+      if (process.env.NODE_ENV === "development") {
+        await db.addon.update({
+          where: { id: addon.id },
+          data: {
+            containerId: `mock-${addon.id.slice(0, 12)}`,
+            status: "RUNNING",
+          },
+        });
+        return NextResponse.json({ success: true, addon, mocked: true }, { status: 201 });
+      }
+
       // Clean up database record if Docker fails
       await db.addon.delete({ where: { id: addon.id } }).catch(() => {});
       return NextResponse.json(
