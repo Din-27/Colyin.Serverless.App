@@ -17,6 +17,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   AppConsoleProvider,
@@ -113,107 +120,60 @@ function AppConsoleContent() {
             })}
           </TabsList>
 
-          {/* Action Controls Group: Restart, Stop/Start, Redeploy with Info Hover Cards */}
+          {/* Action Controls Group: Actions Dropdown + Redeploy */}
           <div className="flex items-center gap-2 pb-1 sm:pb-0 shrink-0">
-            {currentAppStatus === "ACTIVE" ? (
-              <>
-                <HoverCard>
-                  <HoverCardTrigger>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleAction("restart")}
-                      disabled={actionLoading !== null}
-                      className="gap-1.5 text-xs h-8 cursor-pointer shadow-xs"
-                    >
-                      <RotateCcw className={cn("w-3.5 h-3.5", actionLoading === "restart" && "animate-spin")} />
-                      <span>{actionLoading === "restart" ? "Restarting..." : "Restart"}</span>
-                    </Button>
-                  </HoverCardTrigger>
-                  <HoverCardContent side="top" className="w-56 text-xs space-y-1">
-                    <div className="font-semibold text-foreground flex items-center gap-1.5">
-                      <RotateCcw className="w-3.5 h-3.5 text-primary" />
-                      <span>Restart Container</span>
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">
-                      Restarts the container service cleanly without removing stored data.
-                    </div>
-                  </HoverCardContent>
-                </HoverCard>
-
-                <HoverCard>
-                  <HoverCardTrigger>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => handleAction("stop")}
-                      disabled={actionLoading !== null}
-                      className="gap-1.5 text-xs h-8 cursor-pointer shadow-xs"
-                    >
-                      <Square className="w-3.5 h-3.5" />
-                      <span>{actionLoading === "stop" ? "Stopping..." : "Stop"}</span>
-                    </Button>
-                  </HoverCardTrigger>
-                  <HoverCardContent side="top" className="w-56 text-xs space-y-1">
-                    <div className="font-semibold text-destructive flex items-center gap-1.5">
-                      <Square className="w-3.5 h-3.5" />
-                      <span>Stop Container</span>
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">
-                      Stops the container process and releases allocated CPU &amp; RAM quotas.
-                    </div>
-                  </HoverCardContent>
-                </HoverCard>
-              </>
-            ) : (
-              <HoverCard>
-                <HoverCardTrigger>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleAction("start")}
-                    disabled={actionLoading !== null}
-                    className="gap-1.5 text-xs h-8 border-border bg-card hover:bg-accent text-foreground cursor-pointer shadow-xs"
-                  >
-                    <Play className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    <span>{actionLoading === "start" ? "Starting..." : "Start"}</span>
-                  </Button>
-                </HoverCardTrigger>
-                <HoverCardContent side="top" className="w-56 text-xs space-y-1">
-                  <div className="font-semibold text-foreground flex items-center gap-1.5">
-                    <Play className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    <span>Start Container</span>
-                  </div>
-                  <div className="text-[11px] text-muted-foreground">
-                    Boots up the existing application container image.
-                  </div>
-                </HoverCardContent>
-              </HoverCard>
-            )}
-
-            <HoverCard>
-              <HoverCardTrigger>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
                 <Button
-                  variant="brand"
+                  variant="outline"
                   size="sm"
-                  onClick={handleDeploy}
-                  disabled={isDeploying || actionLoading !== null}
+                  disabled={actionLoading !== null}
                   className="gap-1.5 text-xs h-8 cursor-pointer shadow-xs"
                 >
-                  <RefreshCw className={cn("w-3.5 h-3.5", isDeploying && "animate-spin")} />
-                  <span>Redeploy</span>
+                  <span>Actions</span>
+                  <ChevronDown className="w-3.5 h-3.5 opacity-70" />
                 </Button>
-              </HoverCardTrigger>
-              <HoverCardContent side="top" align="end" className="w-64 text-xs space-y-1">
-                <div className="font-semibold text-foreground flex items-center gap-1.5">
-                  <RefreshCw className="w-3.5 h-3.5 text-primary" />
-                  <span>Trigger Redeployment</span>
-                </div>
-                <div className="text-[11px] text-muted-foreground">
-                  Pulls the newest commit, builds image using Nixpacks or Dockerfile, and swaps container seamlessly.
-                </div>
-              </HoverCardContent>
-            </HoverCard>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                {currentAppStatus === "ACTIVE" ? (
+                  <>
+                    <DropdownMenuItem
+                      onClick={() => handleAction("restart")}
+                      className="gap-2 text-xs cursor-pointer"
+                    >
+                      <RotateCcw className={cn("w-3.5 h-3.5", actionLoading === "restart" && "animate-spin")} />
+                      <span>{actionLoading === "restart" ? "Restarting..." : "Restart Container"}</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => handleAction("stop")}
+                      className="gap-2 text-xs text-destructive focus:text-destructive cursor-pointer"
+                    >
+                      <Square className="w-3.5 h-3.5" />
+                      <span>{actionLoading === "stop" ? "Stopping..." : "Stop Container"}</span>
+                    </DropdownMenuItem>
+                  </>
+                ) : (
+                  <DropdownMenuItem
+                    onClick={() => handleAction("start")}
+                    className="gap-2 text-xs cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span>{actionLoading === "start" ? "Starting..." : "Start Container"}</span>
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <Button
+              variant="brand"
+              size="sm"
+              onClick={handleDeploy}
+              disabled={isDeploying || actionLoading !== null}
+              className="gap-1.5 text-xs h-8 cursor-pointer shadow-xs"
+            >
+              <RefreshCw className={cn("w-3.5 h-3.5", isDeploying && "animate-spin")} />
+              <span>Redeploy</span>
+            </Button>
           </div>
         </div>
 
