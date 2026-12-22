@@ -158,23 +158,23 @@ export function TabDockerLogs() {
           <div className="flex items-center gap-3">
             {/* Search / Filter */}
             <div className="flex items-center gap-1.5">
-              <Search className="w-3.5 h-3.5 text-zinc-500" />
+              <Search className="w-3.5 h-3.5 text-muted-foreground" />
               <input
                 type="text"
                 placeholder="Filter logs..."
                 value={logFilter}
                 onChange={(e) => setLogFilter(e.target.value)}
-                className="px-2 py-1 rounded bg-zinc-800 border border-zinc-700 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-500 w-32 sm:w-48"
+                className="px-2 py-1 rounded bg-background border border-input text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring w-32 sm:w-48"
               />
             </div>
 
             {/* Auto-scroll */}
-            <label className="flex items-center gap-1.5 text-zinc-400 text-xs cursor-pointer select-none">
+            <label className="flex items-center gap-1.5 text-muted-foreground text-xs cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={autoScroll}
                 onChange={(e) => setAutoScroll(e.target.checked)}
-                className="rounded text-cyan-500 bg-zinc-800 border-zinc-700"
+                className="rounded text-primary bg-background border-input"
               />
               <span>Auto-scroll</span>
             </label>
@@ -184,7 +184,7 @@ export function TabDockerLogs() {
               <button
                 type="button"
                 onClick={() => setIsStreamingPaused(!isStreamingPaused)}
-                className="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium transition cursor-pointer"
+                className="px-2 py-1 rounded bg-secondary hover:bg-accent text-foreground text-xs font-medium transition cursor-pointer border border-border"
                 title={isStreamingPaused ? "Resume streaming" : "Pause streaming"}
               >
                 {isStreamingPaused ? "Resume" : "Pause"}
@@ -198,7 +198,7 @@ export function TabDockerLogs() {
                 if (logMode === "runtime") setRuntimeLogs([]);
                 else setLogs([]);
               }}
-              className="p-1 rounded text-zinc-400 hover:text-rose-400 transition cursor-pointer"
+              className="p-1 rounded text-muted-foreground hover:text-rose-500 transition cursor-pointer"
               title="Clear console view"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -219,7 +219,7 @@ export function TabDockerLogs() {
                 a.download = `${app.slug}_${logMode}_${Date.now()}.log`;
                 a.click();
               }}
-              className="p-1 rounded text-zinc-400 hover:text-white transition cursor-pointer"
+              className="p-1 rounded text-muted-foreground hover:text-foreground transition cursor-pointer"
               title="Download full log file"
             >
               <Download className="w-3.5 h-3.5" />
@@ -235,11 +235,11 @@ export function TabDockerLogs() {
           {logMode === "runtime" ? (
             runtimeLogs.length === 0 ? (
               <div className="py-12 text-center space-y-2">
-                <Terminal className="w-8 h-8 text-zinc-700 mx-auto animate-pulse" />
-                <p className="text-zinc-500 font-sans text-xs">
+                <Terminal className="w-8 h-8 text-muted-foreground/50 mx-auto animate-pulse" />
+                <p className="text-muted-foreground font-sans text-xs">
                   Connected to container output stream. Waiting for incoming stdout/stderr events...
                 </p>
-                <p className="text-zinc-600 font-mono text-[11px]">
+                <p className="text-muted-foreground/80 font-mono text-[11px]">
                   Any console.log(), HTTP request routing, or errors will appear here in real time.
                 </p>
               </div>
@@ -275,7 +275,7 @@ export function TabDockerLogs() {
                           ? "text-cyan-300"
                           : isSystem
                           ? "text-sky-400 font-bold"
-                          : "text-zinc-300"
+                          : "text-foreground"
                       }`}
                     >
                       {line}
@@ -284,7 +284,7 @@ export function TabDockerLogs() {
                 })
             )
           ) : logs.length === 0 ? (
-            <div className="py-12 text-center text-zinc-600 italic">
+            <div className="py-12 text-center text-muted-foreground italic">
               No build output available for this deployment. Click &apos;Redeploy&apos; to trigger a build.
             </div>
           ) : (
