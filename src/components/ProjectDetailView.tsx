@@ -34,6 +34,12 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+} from "@/components/ui/dropdown-menu";
+import { MoreVertical } from "lucide-react";
 import { ProjectCanvasBoard } from "@/components/ProjectCanvasBoard";
 import { cn } from "@/lib/utils";
 
@@ -180,14 +186,33 @@ export function ProjectDetailView({
             </Button>
           </div>
 
-          <DeleteProjectButton projectId={project.id} projectName={project.name} />
-          <CreateAddonModal projectId={project.id} />
           <Button asChild variant="brand" className="gap-2 shadow-xs cursor-pointer">
             <Link href={`/projects/${project.id}/new`}>
               <Plus className="w-4 h-4" />
               <span>Deploy Service</span>
             </Link>
           </Button>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-9 w-9 cursor-pointer"
+                aria-label="Project options"
+              >
+                <MoreVertical className="w-4 h-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 p-2 space-y-1.5">
+              <div className="w-full [&>*]:w-full">
+                <CreateAddonModal projectId={project.id} />
+              </div>
+              <div className="w-full [&>*]:w-full">
+                <DeleteProjectButton projectId={project.id} projectName={project.name} />
+              </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
