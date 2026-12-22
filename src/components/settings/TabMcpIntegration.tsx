@@ -102,7 +102,7 @@ export function TabMcpIntegration() {
             />
           </div>
 
-          <pre className="p-4 rounded-xl bg-black border border-border font-mono text-xs text-zinc-300 overflow-x-auto leading-relaxed select-all">
+          <pre className="p-4 rounded-xl bg-muted border border-border font-mono text-xs text-foreground overflow-x-auto leading-relaxed select-all">
 {`{
   "mcpServers": {
     "colyin": {

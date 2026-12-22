@@ -169,7 +169,7 @@ export function DockerPruneButton({
                 </button>
 
                 {showLogs && (
-                  <pre className="mt-2 p-3 rounded-lg bg-black/80 border border-border text-[10px] font-mono text-zinc-300 max-h-48 overflow-y-auto whitespace-pre-wrap">
+                  <pre className="mt-2 p-3 rounded-lg bg-muted border border-border text-[10px] font-mono text-foreground max-h-48 overflow-y-auto whitespace-pre-wrap">
                     {result.builderPruneOutput && (
                       <>
                         <span className="text-emerald-400 font-bold"># docker builder prune -af</span>

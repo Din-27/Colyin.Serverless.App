@@ -134,7 +134,7 @@ export function TabDockerLogs() {
       </div>
 
       {/* Terminal Console Card */}
-      <div className="rounded-xl border border-border bg-black overflow-hidden shadow-2xl">
+      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
         {/* Terminal Toolbar */}
         <div className="px-4 py-2.5 bg-card border-b border-border flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3">
@@ -230,7 +230,7 @@ export function TabDockerLogs() {
         {/* Terminal Screen View */}
         <div
           ref={logContainerRef}
-          className="p-4 font-mono text-xs text-zinc-300 h-[28rem] overflow-y-auto space-y-1 bg-black/95 select-text border-t border-border"
+          className="p-4 font-mono text-xs text-foreground h-[28rem] overflow-y-auto space-y-1 bg-muted/30 select-text border-t border-border"
         >
           {logMode === "runtime" ? (
             runtimeLogs.length === 0 ? (
