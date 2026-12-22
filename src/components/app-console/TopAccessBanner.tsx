@@ -1,9 +1,14 @@
 "use client";
 
 import React from "react";
-import { ExternalLink, RotateCcw, Radio, Globe } from "lucide-react";
+import { ExternalLink, RotateCcw, Radio, Globe, MoreVertical } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
-import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
 import { useAppConsole } from "./AppConsoleContext";
 
 export function TopAccessBanner() {
@@ -82,83 +87,57 @@ export function TopAccessBanner() {
         </div>
       </div>
 
-      {/* Action Buttons: Clean Icons with Info Hover Cards */}
-      <div className="flex items-center gap-2 shrink-0 flex-wrap">
-        <HoverCard openDelay={150}>
-          <HoverCardTrigger asChild>
-            <a
-              href={accessUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs transition cursor-pointer"
-              aria-label="Open Application"
-            >
-              <ExternalLink className="w-4 h-4" />
-            </a>
-          </HoverCardTrigger>
-          <HoverCardContent className="w-52 text-xs space-y-1">
-            <div className="font-semibold text-foreground">Open Application</div>
-            <div className="text-[11px] text-muted-foreground truncate">{accessUrl}</div>
-          </HoverCardContent>
-        </HoverCard>
+      {/* Action Buttons: Primary Open + Options Dropdown */}
+      <div className="flex items-center gap-2 shrink-0">
+        <a
+          href={accessUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold shadow-xs transition cursor-pointer"
+        >
+          <ExternalLink className="w-3.5 h-3.5" />
+          <span>Open</span>
+        </a>
 
-        {!isHttps && (
-          <HoverCard openDelay={150}>
-            <HoverCardTrigger asChild>
-              <a
-                href={localDirectUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border bg-secondary hover:bg-secondary/80 text-foreground transition cursor-pointer shadow-xs"
-                aria-label={`Open direct port :${app.internalPort}`}
-              >
-                <Radio className="w-4 h-4 text-muted-foreground hover:text-foreground" />
-              </a>
-            </HoverCardTrigger>
-            <HoverCardContent className="w-52 text-xs space-y-1">
-              <div className="font-semibold text-foreground">Direct Local Port</div>
-              <div className="text-[11px] text-muted-foreground font-mono">http://localhost:{app.internalPort}</div>
-            </HoverCardContent>
-          </HoverCard>
-        )}
-
-        {/* Quick Restart Action */}
-        <HoverCard openDelay={150}>
-          <HoverCardTrigger asChild>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
             <button
               type="button"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border bg-secondary hover:bg-accent text-foreground transition cursor-pointer shadow-xs"
+              aria-label="More options"
+            >
+              <MoreVertical className="w-4 h-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuItem
               onClick={() => handleAction("restart")}
               disabled={actionLoading !== null}
-              className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border bg-secondary hover:bg-secondary/80 text-foreground transition cursor-pointer disabled:opacity-50 shadow-xs"
-              aria-label="Restart service container"
+              className="gap-2 text-xs cursor-pointer"
             >
-              <RotateCcw className={`w-4 h-4 ${actionLoading === "restart" ? "animate-spin text-primary" : "text-muted-foreground hover:text-foreground"}`} />
-            </button>
-          </HoverCardTrigger>
-          <HoverCardContent className="w-48 text-xs space-y-1">
-            <div className="font-semibold text-foreground">Restart Service</div>
-            <div className="text-[11px] text-muted-foreground">Trigger a zero-downtime container restart.</div>
-          </HoverCardContent>
-        </HoverCard>
-
-        {isLocalhost && !isHttps && (
-          <HoverCard openDelay={150}>
-            <HoverCardTrigger asChild>
-              <button
-                type="button"
-                onClick={() => setActiveTab("settings")}
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border bg-secondary hover:bg-secondary/80 text-foreground transition cursor-pointer shadow-xs"
-                aria-label="Configure custom domain"
+              <RotateCcw className={`w-3.5 h-3.5 ${actionLoading === "restart" ? "animate-spin text-primary" : ""}`} />
+              <span>{actionLoading === "restart" ? "Restarting..." : "Restart Service"}</span>
+            </DropdownMenuItem>
+            {!isHttps && (
+              <DropdownMenuItem
+                onClick={() => window.open(localDirectUrl, "_blank", "noopener,noreferrer")}
+                className="gap-2 text-xs cursor-pointer"
               >
-                <Globe className="w-4 h-4 text-muted-foreground hover:text-foreground" />
-              </button>
-            </HoverCardTrigger>
-            <HoverCardContent className="w-52 text-xs space-y-1">
-              <div className="font-semibold text-foreground">Custom Domains</div>
-              <div className="text-[11px] text-muted-foreground">Add a custom public domain or Traefik wildcard ingress route.</div>
-            </HoverCardContent>
-          </HoverCard>
-        )}
+                <Radio className="w-3.5 h-3.5" />
+                <span>Direct Port :{app.internalPort}</span>
+              </DropdownMenuItem>
+            )}
+            {isLocalhost && !isHttps && (
+              <DropdownMenuItem
+                onClick={() => setActiveTab("settings")}
+                className="gap-2 text-xs cursor-pointer"
+              >
+                <Globe className="w-3.5 h-3.5" />
+                <span>Custom Domains</span>
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );

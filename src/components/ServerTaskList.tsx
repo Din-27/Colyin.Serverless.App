@@ -11,7 +11,14 @@ import {
   Search,
   Skull,
   Square,
+  MoreVertical,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -222,43 +229,51 @@ export function ServerTaskList() {
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    {task.type === "CONTAINER" && (
-                      <>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={busyKey !== null}
-                          onClick={() => handleAction(task, "restart")}
-                          className="h-7 px-2.5 text-xs gap-1 cursor-pointer"
-                        >
-                          <RotateCcw className="w-3 h-3" />
-                          <span>Restart</span>
-                        </Button>
-                        {isRunning && (
+                    {(task.type === "CONTAINER" || isRunning) && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
                           <Button
                             variant="outline"
-                            size="sm"
+                            size="icon"
                             disabled={busyKey !== null}
-                            onClick={() => handleAction(task, "stop")}
-                            className="h-7 px-2.5 text-xs gap-1 cursor-pointer"
+                            className="h-7 w-7 cursor-pointer"
+                            aria-label="Task actions"
                           >
-                            <Square className="w-3 h-3" />
-                            <span>Stop</span>
+                            <MoreVertical className="w-3.5 h-3.5" />
                           </Button>
-                        )}
-                      </>
-                    )}
-                    {isRunning && (
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        disabled={busyKey !== null}
-                        onClick={() => handleAction(task, "kill")}
-                        className="h-7 px-2.5 text-xs gap-1 cursor-pointer"
-                      >
-                        <Skull className="w-3 h-3" />
-                        <span>Kill</span>
-                      </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-40">
+                          {task.type === "CONTAINER" && (
+                            <>
+                              <DropdownMenuItem
+                                onClick={() => handleAction(task, "restart")}
+                                className="gap-2 text-xs cursor-pointer"
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                                <span>Restart</span>
+                              </DropdownMenuItem>
+                              {isRunning && (
+                                <DropdownMenuItem
+                                  onClick={() => handleAction(task, "stop")}
+                                  className="gap-2 text-xs cursor-pointer"
+                                >
+                                  <Square className="w-3.5 h-3.5" />
+                                  <span>Stop</span>
+                                </DropdownMenuItem>
+                              )}
+                            </>
+                          )}
+                          {isRunning && (
+                            <DropdownMenuItem
+                              onClick={() => handleAction(task, "kill")}
+                              className="gap-2 text-xs text-destructive focus:text-destructive cursor-pointer"
+                            >
+                              <Skull className="w-3.5 h-3.5" />
+                              <span>Kill</span>
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     )}
                   </div>
                 </div>
