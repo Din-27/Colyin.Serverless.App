@@ -152,9 +152,8 @@ export function InfoHoverBadge({
       </HoverCardTrigger>
       <HoverCardContent align={align} side={side} className="w-64 text-xs space-y-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-semibold text-foreground flex items-center gap-1.5">
-            <Icon className="w-3.5 h-3.5 text-primary" />
-            <span>{label}</span>
+          <span className="font-semibold text-foreground">
+            {label}
           </span>
           {badgeText && (
             <span className="px-1.5 py-0.2 rounded bg-muted text-muted-foreground text-[10px] font-mono border border-border">
