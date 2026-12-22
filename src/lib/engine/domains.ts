@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { slugify } from "@/lib/utils";
 import crypto from "crypto";
 
 export const DEFAULT_WILDCARD_DOMAIN = "127.0.0.1.sslip.io";
@@ -46,12 +47,7 @@ export function sanitizeDomain(raw: string): string {
  * Example: "my-web-app-a3f12c.127.0.0.1.sslip.io"
  */
 export function generateAutoDomain(slug: string, baseDomain = DEFAULT_WILDCARD_DOMAIN): string {
-  const cleanSlug = (slug || "app")
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 32);
+  const cleanSlug = slugify(slug, "app").slice(0, 32);
 
   const randSuffix = crypto.randomBytes(3).toString("hex");
   const cleanBase = sanitizeDomain(baseDomain) || DEFAULT_WILDCARD_DOMAIN;

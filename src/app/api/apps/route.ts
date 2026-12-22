@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { slugify } from "@/lib/utils";
 import {
   getWildcardBaseDomain,
   generateAutoDomain,
@@ -60,11 +61,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const slug = name
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
+    const slug = slugify(name, "app");
 
     const baseDomain = await getWildcardBaseDomain();
     const cleanCustomDomain = domain ? sanitizeDomain(domain) : null;
