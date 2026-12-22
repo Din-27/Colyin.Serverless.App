@@ -175,6 +175,8 @@ export function ProjectDetailView({
         </div>
       </div>
 
+      {/* Railway-style Dot-Grid Service Canvas */}
+      <div className="rounded-2xl border border-border/80 bg-background p-5 sm:p-6 space-y-8 bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:20px_20px]">
       {/* Applications Section */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
@@ -577,6 +579,7 @@ export function ProjectDetailView({
             ))}
           </div>
         )}
+      </div>
       </div>
     </div>
   );
