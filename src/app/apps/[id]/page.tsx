@@ -131,20 +131,6 @@ export default async function ApplicationDetailPage({
 
           <div className="flex items-center gap-2 flex-wrap">
             <HoverCard>
-              <HoverCardTrigger asChild>
-                <Button asChild variant="outline" size="icon" className="h-8 w-8 shadow-xs border-border bg-card hover:bg-accent text-foreground">
-                  <Link href={`/apps/${app.id}/preview`} aria-label="Interactive Simulator">
-                    <Globe className="w-4 h-4 text-foreground" />
-                  </Link>
-                </Button>
-              </HoverCardTrigger>
-              <HoverCardContent className="w-60 text-xs space-y-1">
-                <div className="font-semibold text-foreground">Interactive Simulator</div>
-                <div className="text-[11px] text-muted-foreground">Preview routing topology, direct port proxy, and curl commands.</div>
-              </HoverCardContent>
-            </HoverCard>
-
-            <HoverCard>
               <HoverCardTrigger>
                 <Button asChild variant="outline" size="sm" className="gap-2 font-mono text-xs border-border bg-card hover:bg-accent text-foreground shadow-xs">
                   <a
