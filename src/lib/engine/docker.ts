@@ -113,6 +113,7 @@ export function buildHostConfig(
     MemorySwap,
     OomKillDisable: false,
     PidsLimit: 512,
+    CapDrop: ["ALL"],
     SecurityOpt: ["no-new-privileges:true"],
     RestartPolicy: {
       Name: "unless-stopped",
