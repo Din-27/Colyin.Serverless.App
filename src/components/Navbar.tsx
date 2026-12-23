@@ -202,6 +202,10 @@ export function Navbar() {
                     <Activity className="w-3.5 h-3.5 text-muted-foreground" />
                     <span>System Overview</span>
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => router.push("/settings")}>
+                    <Settings className="w-3.5 h-3.5 text-muted-foreground" />
+                    <span>Settings &amp; MCP</span>
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout} variant="destructive">
                     <LogOut className="w-3.5 h-3.5" />
