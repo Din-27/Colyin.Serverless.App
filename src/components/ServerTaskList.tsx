@@ -231,16 +231,12 @@ export function ServerTaskList() {
                   <div className="flex items-center gap-2 shrink-0">
                     {(task.type === "CONTAINER" || isRunning) && (
                       <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            disabled={busyKey !== null}
-                            className="h-7 w-7 cursor-pointer"
-                            aria-label="Task actions"
-                          >
-                            <MoreVertical className="w-3.5 h-3.5" />
-                          </Button>
+                        <DropdownMenuTrigger
+                          disabled={busyKey !== null}
+                          className="inline-flex items-center justify-center rounded-lg border border-border bg-card hover:bg-accent text-foreground h-7 w-7 cursor-pointer transition-colors disabled:opacity-50"
+                          aria-label="Task actions"
+                        >
+                          <MoreVertical className="w-3.5 h-3.5" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-40">
                           {task.type === "CONTAINER" && (
