@@ -112,6 +112,8 @@ export function buildHostConfig(
     Memory,
     MemorySwap,
     OomKillDisable: false,
+    PidsLimit: 512,
+    SecurityOpt: ["no-new-privileges:true"],
     RestartPolicy: {
       Name: "unless-stopped",
     },
