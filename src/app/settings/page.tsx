@@ -53,23 +53,29 @@ function SettingsContent() {
         </p>
       </div>
 
-      {/* Settings Navigation Tabs with shadcn UI Tabs */}
-      <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as SettingsTabKey)} className="space-y-6">
-        <TabsList className="bg-muted/60 p-1 rounded-xl border border-border h-auto gap-1 overflow-x-auto max-w-full">
+      {/* Settings Navigation Sidebar + Content */}
+      <Tabs
+        value={activeTab}
+        onValueChange={(val) => setActiveTab(val as SettingsTabKey)}
+        className="flex flex-col md:flex-row gap-6 items-start"
+      >
+        <TabsList className="flex flex-row md:flex-col items-stretch justify-start bg-muted/60 p-1.5 rounded-xl border border-border h-auto gap-1 overflow-x-auto max-w-full w-full md:w-60 shrink-0">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             return (
               <TabsTrigger
                 key={tab.id}
                 value={tab.id}
-                className="gap-2 py-1.5 px-3 text-xs"
+                className="justify-start gap-2.5 py-2 px-3 text-xs w-auto md:w-full"
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span>{tab.label}</span>
               </TabsTrigger>
             );
           })}
         </TabsList>
+
+        <div className="flex-1 min-w-0 w-full">
 
         {/* Tab Panels */}
         <TabsContent value="rbac">
@@ -93,6 +99,7 @@ function SettingsContent() {
         <TabsContent value="appearance">
           <TabAppearance />
         </TabsContent>
+        </div>
       </Tabs>
 
       {/* Support & Trakter Developer Banner */}
