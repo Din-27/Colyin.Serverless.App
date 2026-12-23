@@ -89,37 +89,9 @@ function AppConsoleContent() {
         </div>
       )}
 
-      {/* Tab Navigation & Action Controls with shadcn UI Tabs */}
-      <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as TabKey)} className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border/80 gap-3 pb-3">
-          <TabsList className="bg-muted/60 p-1 rounded-xl border border-border h-auto gap-1 overflow-x-auto max-w-full">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <HoverCard key={tab.id} openDelay={250}>
-                  <HoverCardTrigger asChild>
-                    <TabsTrigger
-                      value={tab.id}
-                      className="gap-2 py-1.5 px-3 text-xs"
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      <span>{tab.label}</span>
-                    </TabsTrigger>
-                  </HoverCardTrigger>
-                  <HoverCardContent side="top" className="w-60 text-xs space-y-1">
-                    <div className="font-semibold text-foreground flex items-center gap-1.5">
-                      <Icon className="w-3.5 h-3.5 text-primary" />
-                      <span>{tab.label}</span>
-                    </div>
-                    <div className="text-[11px] text-muted-foreground leading-relaxed">
-                      {tab.description}
-                    </div>
-                  </HoverCardContent>
-                </HoverCard>
-              );
-            })}
-          </TabsList>
-
+      {/* Tab Navigation & Action Controls with Vertical Left Sidebar */}
+      <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as TabKey)} className="space-y-4">
+        <div className="flex items-center justify-end border-b border-border/80 pb-3">
           {/* Action Controls Group: Actions Dropdown + Redeploy */}
           <div className="flex items-center gap-2 pb-1 sm:pb-0 shrink-0">
             <DropdownMenu>
@@ -177,7 +149,25 @@ function AppConsoleContent() {
           </div>
         </div>
 
-        {/* Tab Panels */}
+        <div className="flex flex-col md:flex-row gap-6 items-start">
+          <TabsList className="flex flex-row md:flex-col items-stretch justify-start bg-muted/60 p-1.5 rounded-xl border border-border h-auto gap-1 overflow-x-auto max-w-full w-full md:w-56 shrink-0">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <TabsTrigger
+                  key={tab.id}
+                  value={tab.id}
+                  className="justify-start gap-2.5 py-2 px-3 text-xs w-auto md:w-full"
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{tab.label}</span>
+                </TabsTrigger>
+              );
+            })}
+          </TabsList>
+
+          <div className="flex-1 min-w-0 w-full">
+            {/* Tab Panels */}
         <TabsContent value="overview">
           <TabOverview />
         </TabsContent>
@@ -193,6 +183,8 @@ function AppConsoleContent() {
         <TabsContent value="settings">
           <TabDomainsSettings />
         </TabsContent>
+          </div>
+        </div>
       </Tabs>
     </div>
   );
