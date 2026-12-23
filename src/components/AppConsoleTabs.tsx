@@ -13,6 +13,7 @@ import {
   Play,
   CheckCircle2,
   AlertCircle,
+  Copy,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -36,11 +37,13 @@ import { TabDeployments } from "./app-console/TabDeployments";
 import { TabDockerLogs } from "./app-console/TabDockerLogs";
 import { TabEnvironment } from "./app-console/TabEnvironment";
 import { TabDomainsSettings } from "./app-console/TabDomainsSettings";
+import { AppReplicasPanel } from "./AppReplicasPanel";
 
 function AppConsoleContent() {
   const {
     activeTab,
     setActiveTab,
+    app,
     actionFeedback,
     setActionFeedback,
     currentAppStatus,
@@ -55,6 +58,7 @@ function AppConsoleContent() {
     { id: "deployments", label: "Deployments", icon: GitCommit, description: "Rollout history, Git commit hashes, and automated build pipelines." },
     { id: "logs", label: "Docker Logs", icon: Terminal, description: "Live streaming container output, build events, and stderr diagnostics." },
     { id: "env", label: "Environment", icon: Key, description: "Encrypted environment variables and application secrets injected at runtime." },
+    { id: "replicas", label: "Replicas & Failover", icon: Copy, description: "Replicate this application and switch traffic to healthy instances." },
     { id: "settings", label: "Network & Domains", icon: Settings, description: "Traefik ingress routes, SSL certificates, and cgroups resource limits." },
   ];
 
@@ -179,6 +183,9 @@ function AppConsoleContent() {
         </TabsContent>
         <TabsContent value="env">
           <TabEnvironment />
+        </TabsContent>
+        <TabsContent value="replicas">
+          <AppReplicasPanel appId={app.id} />
         </TabsContent>
         <TabsContent value="settings">
           <TabDomainsSettings />
