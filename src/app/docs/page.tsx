@@ -56,27 +56,26 @@ export default function DocsPage() {
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
             <Terminal className="w-4 h-4 text-primary" />
-            <span>1. Instalasi (Docker Compose &amp; Bare-Metal)</span>
+            <span>1. Instalasi Otomatis (`install.sh`) &amp; Docker Compose</span>
           </CardTitle>
           <CardDescription>
-            Menjalankan <code className="font-mono">minipaas-controller</code> (Next.js 16 + Prisma SQLite) dan <code className="font-mono">minipaas-traefik</code> (Traefik v3).
+            Gunakan <code className="font-mono">install.sh</code> untuk Ubuntu 24.04 LTS (otomatis install Docker CE, cek port kosong mulai <code className="font-mono">3050</code>, buka UFW, dan build container), atau jalankan manual via Docker Compose.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 text-xs">
           <pre className="p-4 rounded-xl bg-muted border border-border font-mono text-foreground overflow-x-auto leading-relaxed">
-{`# 1. Clone repository & masuk ke folder
+{`# Opsi A: Automated Installer (Ubuntu 24.04 LTS, jalankan sebagai root/sudo)
 git clone https://github.com/Din-27/Colyin.Serverless.App.git colyin
 cd colyin
+sudo bash install.sh
 
-# 2. Siapkan .env lalu jalankan Docker Compose
+# Opsi B: Manual Docker Compose
 cp .env.example .env
 docker compose up -d --build --force-recreate
-
-# 3. Pull alpine:latest agar fitur auto-certbot host Nginx berjalan
 docker pull alpine:latest`}
           </pre>
           <p className="text-muted-foreground">
-            Kredensial admin awal otomatis dibuat dan disimpan di <code className="font-mono text-foreground bg-muted px-1.5 py-0.5 rounded">colyin-credentials.txt</code>.
+            Container dibangun menggunakan multi-stage <code className="font-mono text-foreground">Dockerfile</code> (<code className="font-mono text-foreground">node:20-alpine</code> + <code className="font-mono text-foreground">docker-cli</code> + <code className="font-mono text-foreground">pnpm</code>) pada network <code className="font-mono text-foreground">minipaas-global</code>. Kredensial admin awal tersimpan di <code className="font-mono text-foreground bg-muted px-1.5 py-0.5 rounded">colyin-credentials.txt</code>.
           </p>
         </CardContent>
       </Card>
@@ -190,23 +189,41 @@ docker pull alpine:latest`}
         </Card>
       </div>
 
-      {/* 4. API & MCP */}
+      {/* 4. Halaman, Engine & API */}
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
             <Bot className="w-4 h-4 text-primary" />
-            <span>4. Endpoint API Utama &amp; MCP AI</span>
+            <span>4. Halaman, Modul Engine (`src/lib/engine/`) &amp; API</span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-2 font-mono text-[11px] text-muted-foreground">
-          <div><span className="text-foreground font-semibold">GET/POST /api/projects</span> — Kelola project &amp; network</div>
-          <div><span className="text-foreground font-semibold">GET /api/projects/[id]/topology</span> — Graph koneksi Env + TCP</div>
-          <div><span className="text-foreground font-semibold">POST /api/apps/[id]/deploy</span> — Trigger build &amp; auto-webhook</div>
-          <div><span className="text-foreground font-semibold">GET /api/apps/[id]/logs</span> — Live SSE container logs</div>
-          <div><span className="text-foreground font-semibold">GET/PUT/DELETE /api/apps/[id]/env</span> — Kelola secret env</div>
-          <div><span className="text-foreground font-semibold">GET/POST /api/system/tasks</span> — Monitor &amp; kill task server</div>
-          <div><span className="text-foreground font-semibold">POST /api/webhooks/github</span> — Receiver push event GitHub</div>
-          <div><span className="text-foreground font-semibold">POST /api/mcp</span> — Model Context Protocol untuk AI Agent</div>
+        <CardContent className="space-y-4 text-xs">
+          <div>
+            <p className="font-semibold text-foreground mb-1.5">Halaman Aplikasi:</p>
+            <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
+              {["/", "/projects/[id]", "/projects/[id]/new", "/apps/[id]", "/addons/[id]", "/overview", "/settings", "/docs", "/login", "/setup"].map((r) => (
+                <span key={r} className="px-2 py-0.5 rounded bg-muted border border-border text-foreground">{r}</span>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="font-semibold text-foreground mb-1.5">Modul Engine (`src/lib/engine/`):</p>
+            <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-muted-foreground">
+              {["addons.ts", "alerting.ts", "buildpacks.ts", "crypto.ts", "dbBackup.ts", "docker.ts", "dockerPrune.ts", "domains.ts", "git.ts", "githubWebhook.ts", "hostSsl.ts", "nativeProxy.ts", "nativeRunner.ts", "ports.ts", "telemetry.ts", "traefik.ts"].map((m) => (
+                <span key={m} className="px-2 py-0.5 rounded bg-background border border-border">{m}</span>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 font-mono text-[11px] text-muted-foreground pt-2 border-t border-border">
+            <div><span className="text-foreground font-semibold">GET/POST /api/projects</span> — Kelola project &amp; network</div>
+            <div><span className="text-foreground font-semibold">GET /api/projects/[id]/topology</span> — Graph koneksi Env + TCP</div>
+            <div><span className="text-foreground font-semibold">POST /api/apps/[id]/deploy</span> — Trigger build &amp; auto-webhook</div>
+            <div><span className="text-foreground font-semibold">GET /api/apps/[id]/logs</span> — Live SSE container logs</div>
+            <div><span className="text-foreground font-semibold">GET/PUT/DELETE /api/apps/[id]/env</span> — Kelola secret env</div>
+            <div><span className="text-foreground font-semibold">GET/POST /api/system/tasks</span> — Monitor &amp; kill task server</div>
+            <div><span className="text-foreground font-semibold">POST /api/webhooks/github</span> — Receiver push event GitHub</div>
+            <div><span className="text-foreground font-semibold">POST /api/mcp</span> — Model Context Protocol untuk AI Agent</div>
+          </div>
         </CardContent>
       </Card>
 
