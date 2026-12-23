@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/Navbar";
+import { AppShell } from "@/components/AppShell";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
 const geistSans = Geist({
@@ -59,22 +59,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col font-sans antialiased selection:bg-primary/20 selection:text-foreground">
         <ThemeProvider>
-          <Navbar />
-          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
-            {children}
-          </main>
-          <footer className="w-full border-t border-border/70 py-6 text-xs text-muted-foreground mt-auto bg-background/50">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span className="font-semibold text-foreground">Colyin</span>
-                <span>&bull;</span>
-                <span>Self-Hosted Serverless Engine</span>
-              </div>
-              <div className="text-muted-foreground text-[11px]">
-                <span>&copy; {new Date().getFullYear()} Colyin Platform. All rights reserved.</span>
-              </div>
-            </div>
-          </footer>
+          <AppShell>{children}</AppShell>
         </ThemeProvider>
       </body>
     </html>
