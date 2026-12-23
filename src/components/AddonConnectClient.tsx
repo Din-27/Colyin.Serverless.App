@@ -33,42 +33,44 @@ function AddonStudioContent() {
   const hasInteractiveStudio = isPostgres || isRedis;
 
   return (
-    <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-      {/* shadcn UI TabsList */}
-      <TabsList className="bg-muted/60 p-1 rounded-xl border border-border h-auto gap-1">
-        <TabsTrigger value="credentials" className="gap-2 py-2 px-3.5">
-          <Database className="w-3.5 h-3.5 text-emerald-500" />
+    <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col md:flex-row gap-6 items-start">
+      {/* Vertical Left Sidebar TabsList */}
+      <TabsList className="flex flex-row md:flex-col items-stretch justify-start bg-muted/60 p-1.5 rounded-xl border border-border h-auto gap-1 overflow-x-auto max-w-full w-full md:w-60 shrink-0">
+        <TabsTrigger value="credentials" className="justify-start gap-2.5 py-2 px-3 text-xs w-auto md:w-full">
+          <Database className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
           <span>Connection & Credentials</span>
         </TabsTrigger>
 
         {hasInteractiveStudio && (
-          <TabsTrigger value="studio" className="gap-2 py-2 px-3.5">
-            <Terminal className="w-3.5 h-3.5 text-foreground" />
+          <TabsTrigger value="studio" className="justify-start gap-2.5 py-2 px-3 text-xs w-auto md:w-full">
+            <Terminal className="w-3.5 h-3.5 text-foreground shrink-0" />
             <span>Interactive Studio ({isPostgres ? "SQL" : "Redis"})</span>
           </TabsTrigger>
         )}
 
-        <TabsTrigger value="settings" className="gap-2 py-2 px-3.5">
-          <Settings className="w-3.5 h-3.5 text-amber-500" />
+        <TabsTrigger value="settings" className="justify-start gap-2.5 py-2 px-3 text-xs w-auto md:w-full">
+          <Settings className="w-3.5 h-3.5 text-amber-500 shrink-0" />
           <span>Configuration & Settings</span>
         </TabsTrigger>
       </TabsList>
 
       {/* shadcn UI TabsContent */}
-      <TabsContent value="credentials">
-        <AddonConnectionCard />
-      </TabsContent>
-
-      {hasInteractiveStudio && (
-        <TabsContent value="studio" className="space-y-6">
-          <WebSqlStudio />
-          <WebRedisStudio />
+      <div className="flex-1 min-w-0 w-full">
+        <TabsContent value="credentials">
+          <AddonConnectionCard />
         </TabsContent>
-      )}
 
-      <TabsContent value="settings">
-        <AddonSettingsCard />
-      </TabsContent>
+        {hasInteractiveStudio && (
+          <TabsContent value="studio" className="space-y-6">
+            <WebSqlStudio />
+            <WebRedisStudio />
+          </TabsContent>
+        )}
+
+        <TabsContent value="settings">
+          <AddonSettingsCard />
+        </TabsContent>
+      </div>
     </Tabs>
   );
 }
