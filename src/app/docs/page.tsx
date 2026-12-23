@@ -11,6 +11,8 @@ import {
   ShieldCheck,
   Workflow,
   ArrowRight,
+  Wrench,
+  Cpu,
 } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -34,10 +36,10 @@ export default function DocsPage() {
             </Badge>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Panduan Instalasi &amp; Fitur Colyin
+            Dokumentasi Lengkap Colyin
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Dokumentasi lengkap arsitektur, konfigurasi environment, deployment, SSL otomatis, dan integrasi AI MCP.
+            Panduan instalasi, konfigurasi environment, arsitektur engine, daftar API, dan troubleshooting.
           </p>
         </div>
 
@@ -49,62 +51,68 @@ export default function DocsPage() {
         </Button>
       </div>
 
-      {/* 1. Instalasi & Docker Compose */}
+      {/* 1. Instalasi */}
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
             <Terminal className="w-4 h-4 text-primary" />
-            <span>1. Instalasi di VPS (Docker Compose)</span>
+            <span>1. Instalasi (Docker Compose &amp; Bare-Metal)</span>
           </CardTitle>
           <CardDescription>
-            Jalankan Colyin Controller + Traefik v3 Reverse Proxy menggunakan Docker Compose.
+            Menjalankan <code className="font-mono">minipaas-controller</code> (Next.js 16 + Prisma SQLite) dan <code className="font-mono">minipaas-traefik</code> (Traefik v3).
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 text-xs">
           <pre className="p-4 rounded-xl bg-muted border border-border font-mono text-foreground overflow-x-auto leading-relaxed">
-{`git clone https://github.com/Din-27/Colyin.Serverless.App.git colyin
+{`# 1. Clone repository & masuk ke folder
+git clone https://github.com/Din-27/Colyin.Serverless.App.git colyin
 cd colyin
+
+# 2. Siapkan .env lalu jalankan Docker Compose
 cp .env.example .env
-docker compose up -d --build --force-recreate`}
+docker compose up -d --build --force-recreate
+
+# 3. Pull alpine:latest agar fitur auto-certbot host Nginx berjalan
+docker pull alpine:latest`}
           </pre>
-
-          <div className="space-y-2">
-            <p className="font-semibold text-foreground">Konfigurasi `.env` Utama:</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 font-mono text-[11px]">
-              <div className="p-3 rounded-lg border border-border bg-background/60">
-                <span className="font-bold text-foreground">ENCRYPTION_MASTER_KEY</span>
-                <p className="text-muted-foreground font-sans mt-0.5">
-                  64 karakter hex (`openssl rand -hex 32`) untuk enkripsi AES-256-GCM token GitHub &amp; env aplikasi.
-                </p>
-              </div>
-              <div className="p-3 rounded-lg border border-border bg-background/60">
-                <span className="font-bold text-foreground">PUBLIC_IP &amp; WILDCARD_DOMAIN</span>
-                <p className="text-muted-foreground font-sans mt-0.5">
-                  IP publik VPS dan domain wildcard (misal `72.60.77.31.sslip.io`) untuk auto-domain aplikasi.
-                </p>
-              </div>
-              <div className="p-3 rounded-lg border border-border bg-background/60">
-                <span className="font-bold text-foreground">PORT / PUBLIC_PORT</span>
-                <p className="text-muted-foreground font-sans mt-0.5">
-                  Port dashboard Colyin di host (default `3050`), sekaligus dipakai untuk URL GitHub Webhook.
-                </p>
-              </div>
-              <div className="p-3 rounded-lg border border-border bg-background/60">
-                <span className="font-bold text-foreground">AUTO_CERTBOT &amp; ACME_EMAIL</span>
-                <p className="text-muted-foreground font-sans mt-0.5">
-                  Aktifkan `AUTO_CERTBOT=true` jika memakai Nginx host untuk auto-create `sites-available` &amp; SSL Let&apos;s Encrypt.
-                </p>
-              </div>
-            </div>
-          </div>
-
           <p className="text-muted-foreground">
-            Kredensial admin awal otomatis tersimpan di <code className="font-mono text-foreground bg-muted px-1.5 py-0.5 rounded">colyin-credentials.txt</code>.
+            Kredensial admin awal otomatis dibuat dan disimpan di <code className="font-mono text-foreground bg-muted px-1.5 py-0.5 rounded">colyin-credentials.txt</code>.
           </p>
         </CardContent>
       </Card>
 
-      {/* 2. Fitur Utama */}
+      {/* 2. Environment Variables */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-primary" />
+            <span>2. Referensi Environment Variables (.env)</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-2.5 font-mono text-[11px]">
+          {[
+            ["DATABASE_URL", "Lokasi SQLite DB (default: file:/app/data/prod.db)."],
+            ["ENCRYPTION_MASTER_KEY", "Wajib 64 karakter hex (openssl rand -hex 32) untuk AES-256-GCM."],
+            ["AUTH_SECRET", "Secret signing session JWT login dashboard."],
+            ["GITHUB_WEBHOOK_SECRET", "Secret HMAC SHA-256 untuk verifikasi webhook /api/webhooks/github."],
+            ["PUBLIC_IP & WILDCARD_DOMAIN", "IP publik VPS & domain wildcard (misal 72.60.77.31.sslip.io)."],
+            ["PAAS_DOMAIN", "Domain utama dashboard Colyin (jika tidak pakai IP:PORT)."],
+            ["PORT / PUBLIC_PORT", "Port eksternal dashboard di host (default: 3050)."],
+            ["HTTP_PORT & HTTPS_PORT", "Port Traefik (80/443, atau 8080/8443 jika host memakai Nginx)."],
+            ["ENABLE_HTTPS & PUBLIC_HTTPS", "Set true untuk mengaktifkan URL HTTPS pada domain aplikasi."],
+            ["AUTO_CERTBOT & ACME_EMAIL", "Set true + email valid untuk auto-create Nginx sites-available & SSL."],
+            ["SMTP_HOST / PORT / USER / PASS", "Opsional untuk notifikasi alert email deployment/system."],
+            ["NODE_ENV", "development mengaktifkan mock fallback saat Docker lokal mati."],
+          ].map(([key, desc]) => (
+            <div key={key} className="p-3 rounded-lg border border-border bg-background/60">
+              <span className="font-bold text-foreground">{key}</span>
+              <p className="text-muted-foreground font-sans mt-0.5">{desc}</p>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      {/* 3. Fitur Utama */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card>
           <CardHeader className="pb-2">
@@ -114,12 +122,21 @@ docker compose up -d --build --force-recreate`}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground space-y-1.5">
-            <p>
-              Halaman <code className="font-mono text-foreground">/projects/[id]</code> mendukung mode <strong>Canvas</strong> (drag-and-drop node), <strong>Grid</strong>, dan <strong>List</strong>.
-            </p>
-            <p>
-              Garis koneksi antara Aplikasi dan Addon dideteksi otomatis melalui <strong>Env Variables</strong> (putus-putus) dan <strong>TCP aktif</strong> via <code className="font-mono text-foreground">/proc/net/tcp</code> (hijau beranimasi).
-            </p>
+            <p>Halaman <code className="font-mono text-foreground">/projects/[id]</code> memiliki 3 mode: <strong>Canvas</strong> (drag-and-drop), <strong>Grid</strong>, dan <strong>List</strong>.</p>
+            <p>Garis koneksi Aplikasi ↔ Addon dideteksi otomatis lewat <strong>Env Variables</strong> (putus-putus) dan <strong>TCP aktif</strong> via <code className="font-mono text-foreground">/proc/net/tcp</code> (hijau beranimasi).</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm flex items-center gap-2">
+              <Cpu className="w-4 h-4 text-primary" />
+              <span>Buildpacks &amp; Native Runner</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground space-y-1.5">
+            <p>Auto-detect stack untuk <strong>Node.js / Next.js</strong>, <strong>Python</strong>, <strong>Go</strong>, <strong>Rust</strong>, <strong>Static HTML/SPA</strong>, serta custom <code className="font-mono text-foreground">Dockerfile</code>.</p>
+            <p>Jika Docker offline, bare-metal native runner otomatis melayani static site lewat in-process HTTP server.</p>
           </CardContent>
         </Card>
 
@@ -131,12 +148,8 @@ docker compose up -d --build --force-recreate`}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground space-y-1.5">
-            <p>
-              Saat membuat aplikasi baru atau klik <strong>Redeploy</strong>, Colyin otomatis mendaftarkan webhook <code className="font-mono text-foreground">push</code> ke GitHub (<code className="font-mono text-foreground">/api/webhooks/github</code>).
-            </p>
-            <p>
-              Mendukung repository public/private (via PAT) termasuk nama repository yang mengandung titik (<code className="font-mono text-foreground">.</code>).
-            </p>
+            <p>Otomatis mendaftarkan webhook <code className="font-mono text-foreground">push</code> ke GitHub saat create app maupun <strong>Redeploy</strong>, termasuk repo bertitik (<code className="font-mono text-foreground">.</code>).</p>
+            <p>Tab <code className="font-mono text-foreground">overview</code> &amp; <code className="font-mono text-foreground">deployments</code> auto-refresh setiap 6 detik.</p>
           </CardContent>
         </Card>
 
@@ -148,12 +161,7 @@ docker compose up -d --build --force-recreate`}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground space-y-1.5">
-            <p>
-              Kontrol container ringkas (<code className="font-mono text-foreground">Actions ▾</code> + <code className="font-mono text-foreground">Redeploy</code>) serta live streaming <strong>Docker Logs</strong> (SSE dengan <code className="font-mono text-foreground">X-Accel-Buffering: no</code>).
-            </p>
-            <p>
-              Tab <strong>Environment</strong> mendukung <strong>Import .env</strong> massal (paste atau upload file, mendukung simbol <code className="font-mono text-foreground">/</code>, <code className="font-mono text-foreground">&quot;</code>, <code className="font-mono text-foreground">&apos;</code>).
-            </p>
+            <p>Toolbar ringkas (<code className="font-mono text-foreground">Actions ▾</code> + <code className="font-mono text-foreground">Redeploy</code>), live SSE <strong>Docker Logs</strong> (<code className="font-mono text-foreground">X-Accel-Buffering: no</code>), serta <strong>Import .env</strong> massal (paste/upload file).</p>
           </CardContent>
         </Card>
 
@@ -161,16 +169,11 @@ docker compose up -d --build --force-recreate`}
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
               <Database className="w-4 h-4 text-emerald-500" />
-              <span>Managed Addons &amp; Dev Mock</span>
+              <span>Managed Database Addons</span>
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground space-y-1.5">
-            <p>
-              Provisioning instan untuk <strong>PostgreSQL</strong>, <strong>Redis</strong>, <strong>RabbitMQ</strong>, dan <strong>MinIO (S3)</strong> lengkap dengan persistent volume.
-            </p>
-            <p>
-              Pada mode <code className="font-mono text-foreground">NODE_ENV=development</code>, addon, topologi, dan task list otomatis di-mock jika Docker daemon lokal sedang mati.
-            </p>
+            <p>Mendukung <strong>PostgreSQL</strong> (:5432), <strong>Redis</strong> (:6379), <strong>RabbitMQ</strong> (:5672/:15672), dan <strong>MinIO</strong> (:9000/:9001) lengkap dengan persistent volume &amp; backup.</p>
           </CardContent>
         </Card>
 
@@ -182,44 +185,45 @@ docker compose up -d --build --force-recreate`}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground space-y-1.5">
-            <p>
-              Otomatis membuat domain wildcard <code className="font-mono text-foreground">*.sslip.io</code> serta konfigurasi Nginx <code className="font-mono text-foreground">sites-available</code> + sertifikat Certbot saat deploy.
-            </p>
-            <p>
-              Saat aplikasi dihapus, config Nginx dan sertifikat SSL terkait ikut dibersihkan otomatis.
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm flex items-center gap-2">
-              <Activity className="w-4 h-4 text-primary" />
-              <span>Server Task List &amp; MCP AI</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground space-y-1.5">
-            <p>
-              Halaman <code className="font-mono text-foreground">/overview</code> menampilkan metrik server serta <strong>Server Task List</strong> untuk memantau, restart, stop, atau kill container &amp; proses native.
-            </p>
-            <p>
-              Endpoint <code className="font-mono text-foreground">/api/mcp</code> menyediakan antarmuka <strong>Model Context Protocol (MCP)</strong> untuk AI Agent.
-            </p>
+            <p>Auto-create Nginx <code className="font-mono text-foreground">sites-available</code> + sertifikat Let&apos;s Encrypt via Certbot saat deploy, dan otomatis menghapusnya saat aplikasi dihapus.</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Footer Note */}
-      <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-card text-xs text-muted-foreground">
-        <span className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-          <span>Semua secret &amp; token dienkripsi menggunakan AES-256-GCM.</span>
-        </span>
-        <span className="flex items-center gap-1.5 font-mono">
-          <Bot className="w-3.5 h-3.5 text-primary" />
-          <span>/api/mcp</span>
-        </span>
-      </div>
+      {/* 4. API & MCP */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Bot className="w-4 h-4 text-primary" />
+            <span>4. Endpoint API Utama &amp; MCP AI</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-2 font-mono text-[11px] text-muted-foreground">
+          <div><span className="text-foreground font-semibold">GET/POST /api/projects</span> — Kelola project &amp; network</div>
+          <div><span className="text-foreground font-semibold">GET /api/projects/[id]/topology</span> — Graph koneksi Env + TCP</div>
+          <div><span className="text-foreground font-semibold">POST /api/apps/[id]/deploy</span> — Trigger build &amp; auto-webhook</div>
+          <div><span className="text-foreground font-semibold">GET /api/apps/[id]/logs</span> — Live SSE container logs</div>
+          <div><span className="text-foreground font-semibold">GET/PUT/DELETE /api/apps/[id]/env</span> — Kelola secret env</div>
+          <div><span className="text-foreground font-semibold">GET/POST /api/system/tasks</span> — Monitor &amp; kill task server</div>
+          <div><span className="text-foreground font-semibold">POST /api/webhooks/github</span> — Receiver push event GitHub</div>
+          <div><span className="text-foreground font-semibold">POST /api/mcp</span> — Model Context Protocol untuk AI Agent</div>
+        </CardContent>
+      </Card>
+
+      {/* 5. Troubleshooting */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Wrench className="w-4 h-4 text-primary" />
+            <span>5. Troubleshooting Umum</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2 text-xs text-muted-foreground">
+          <p><strong className="text-foreground">ERR_CERT_AUTHORITY_INVALID:</strong> Pastikan <code className="font-mono">alpine:latest</code> sudah di-pull di VPS dan <code className="font-mono">AUTO_CERTBOT=true</code> + <code className="font-mono">ACME_EMAIL</code> terisi.</p>
+          <p><strong className="text-foreground">Invalid key length / Unsupported state:</strong> Pastikan <code className="font-mono">ENCRYPTION_MASTER_KEY</code> tepat 64 karakter hex, lalu reconnect GitHub token di Settings.</p>
+          <p><strong className="text-foreground">502 Bad Gateway:</strong> Pastikan <em>Internal Port</em> di Settings aplikasi sesuai dengan port yang didengarkan oleh server aplikasi Anda (misal <code className="font-mono">8080</code>).</p>
+        </CardContent>
+      </Card>
     </div>
   );
 }
