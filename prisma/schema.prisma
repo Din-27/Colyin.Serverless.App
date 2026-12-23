@@ -67,6 +67,10 @@ model Application {
   restartPolicy   String                @default("unless-stopped")
   version         String?               @default("v1.0.0")
   activeDeployId  String?
+  noNewPrivileges Boolean               @default(true)
+  dropAllCaps     Boolean               @default(true)
+  readOnlyRootfs  Boolean               @default(false)
+  pidsLimit       Int                   @default(512)
   createdAt       DateTime              @default(now())
   updatedAt       DateTime              @updatedAt
 
@@ -145,6 +149,10 @@ model Addon {
   iv            String
   authTag       String
   status        String      @default("STOPPED")
+  noNewPrivileges Boolean   @default(true)
+  dropAllCaps     Boolean   @default(true)
+  readOnlyRootfs  Boolean   @default(false)
+  pidsLimit       Int       @default(512)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 }

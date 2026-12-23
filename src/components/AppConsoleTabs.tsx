@@ -38,6 +38,7 @@ import { TabDockerLogs } from "./app-console/TabDockerLogs";
 import { TabEnvironment } from "./app-console/TabEnvironment";
 import { TabDomainsSettings } from "./app-console/TabDomainsSettings";
 import { AppReplicasPanel } from "./AppReplicasPanel";
+import { SecuritySettingsCard } from "./SecuritySettingsCard";
 
 function AppConsoleContent() {
   const {
@@ -187,8 +188,9 @@ function AppConsoleContent() {
         <TabsContent value="replicas">
           <AppReplicasPanel appId={app.id} />
         </TabsContent>
-        <TabsContent value="settings">
+        <TabsContent value="settings" className="space-y-6">
           <TabDomainsSettings />
+          <SecuritySettingsCard resourceType="app" resourceId={app.id} />
         </TabsContent>
           </div>
         </div>

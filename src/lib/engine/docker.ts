@@ -96,25 +96,39 @@ export async function ensureGlobalNetwork(networkName = "minipaas-global"): Prom
 /**
  * Calculates CPU and Memory quota settings for cgroups v2.
  */
+export interface ContainerSecurityOptions {
+  noNewPrivileges?: boolean;
+  dropAllCaps?: boolean;
+  readOnlyRootfs?: boolean;
+  pidsLimit?: number;
+}
+
 export function buildHostConfig(
   cpuLimit: number = 1.0,
   memoryLimitMb: number = 512,
   volumeBinds: string[] = [],
   portBindings: Record<string, Array<{ HostIp?: string; HostPort: string }>> = {},
-  networkMode?: string
+  networkMode?: string,
+  security: ContainerSecurityOptions = {}
 ): Docker.HostConfig {
   const NanoCpus = Math.floor(cpuLimit * 1e9);
   const Memory = memoryLimitMb * 1024 * 1024;
   const MemorySwap = Memory; // Disable swap to avoid disk thrashing
+
+  const noNewPrivileges = security.noNewPrivileges ?? true;
+  const dropAllCaps = security.dropAllCaps ?? true;
+  const readOnlyRootfs = security.readOnlyRootfs ?? false;
+  const pidsLimit = security.pidsLimit ?? 512;
 
   const config: Docker.HostConfig = {
     NanoCpus,
     Memory,
     MemorySwap,
     OomKillDisable: false,
-    PidsLimit: 512,
-    CapDrop: ["ALL"],
-    SecurityOpt: ["no-new-privileges:true"],
+    PidsLimit: pidsLimit,
+    ReadonlyRootfs: readOnlyRootfs,
+    ...(dropAllCaps ? { CapDrop: ["ALL"] } : {}),
+    ...(noNewPrivileges ? { SecurityOpt: ["no-new-privileges:true"] } : {}),
     RestartPolicy: {
       Name: "unless-stopped",
     },

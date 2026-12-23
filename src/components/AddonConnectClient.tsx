@@ -10,9 +10,10 @@ import { AddonConnectionCard } from "./addon-studio/AddonConnectionCard";
 import { WebSqlStudio } from "./addon-studio/WebSqlStudio";
 import { WebRedisStudio } from "./addon-studio/WebRedisStudio";
 import { AddonSettingsCard } from "./addon-studio/AddonSettingsCard";
+import { SecuritySettingsCard } from "./SecuritySettingsCard";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
-function AddonStudioContent() {
+function AddonStudioContent({ addonId }: { addonId: string }) {
   const { data, loading, activeTab, setActiveTab } = useAddonStudio();
 
   if (loading) {
@@ -67,8 +68,9 @@ function AddonStudioContent() {
           </TabsContent>
         )}
 
-        <TabsContent value="settings">
+        <TabsContent value="settings" className="space-y-6">
           <AddonSettingsCard />
+          <SecuritySettingsCard resourceType="addon" resourceId={addonId} />
         </TabsContent>
       </div>
     </Tabs>
@@ -78,7 +80,7 @@ function AddonStudioContent() {
 export function AddonConnectClient({ addonId }: { addonId: string }) {
   return (
     <AddonStudioProvider addonId={addonId}>
-      <AddonStudioContent />
+      <AddonStudioContent addonId={addonId} />
     </AddonStudioProvider>
   );
 }
