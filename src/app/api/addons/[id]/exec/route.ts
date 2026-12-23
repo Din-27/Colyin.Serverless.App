@@ -1,13 +1,19 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { execInContainer } from "@/lib/engine/docker";
+import { requireSessionUser, assertAddonAccess } from "@/lib/tenantAuth";
 
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { user, errorResponse } = await requireSessionUser();
+    if (errorResponse) return errorResponse;
+
     const { id } = await params;
+    const access = await assertAddonAccess(id, user!);
+    if (access.errorResponse) return access.errorResponse;
     const body = await req.json();
     const command = typeof body.command === "string" ? body.command.trim() : "";
 
