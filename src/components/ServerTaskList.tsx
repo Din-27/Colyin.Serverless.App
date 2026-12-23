@@ -197,7 +197,7 @@ export function ServerTaskList() {
             Tidak ada task atau proses yang cocok dengan filter.
           </div>
         ) : (
-          <div className="divide-y divide-border rounded-lg border border-border overflow-hidden">
+          <div className="divide-y divide-border rounded-lg border border-border overflow-visible">
             {filtered.map((task) => {
               const isRunning = task.status === "RUNNING" || task.status === "BUILDING";
               return (
