@@ -230,6 +230,15 @@ export function AppConsoleProvider({
     };
   }, [activeTab, logMode, app.id, isStreamingPaused]);
 
+  // Auto-refresh app status & deployments every 6s when on overview/deployments tab
+  useEffect(() => {
+    if (activeTab !== "overview" && activeTab !== "deployments") return;
+    const timer = setInterval(() => {
+      router.refresh();
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [activeTab, router]);
+
   // Build Logs Streaming (SSE)
   useEffect(() => {
     const targetDeployId = currentDeploymentId || activeDeployment?.id;
