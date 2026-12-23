@@ -15,7 +15,7 @@ export function getClientAccessUrl(host?: string | null): string {
   return `https://${cleanHost}`;
 }
 
-export type TabKey = "overview" | "deployments" | "logs" | "env" | "replicas" | "settings";
+export type TabKey = "overview" | "deployments" | "logs" | "terminal" | "env" | "replicas" | "settings";
 
 interface AppConsoleContextType {
   app: any;

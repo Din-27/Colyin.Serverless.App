@@ -144,6 +144,49 @@ export function buildHostConfig(
 }
 
 /**
+ * Executes a shell command inside a running Docker container and returns stdout/stderr.
+ */
+export async function execInContainer(
+  containerId: string,
+  command: string
+): Promise<{ stdout: string; stderr: string; exitCode: number }> {
+  const container = docker.getContainer(containerId);
+  const exec = await container.exec({
+    Cmd: ["/bin/sh", "-c", command],
+    AttachStdout: true,
+    AttachStderr: true,
+  });
+
+  const stream = await exec.start({ hijack: true, stdin: false });
+  let stdout = "";
+  let stderr = "";
+
+  await new Promise<void>((resolve, reject) => {
+    const stdoutStream = {
+      write(chunk: Buffer) {
+        stdout += chunk.toString("utf8");
+      },
+    } as any;
+    const stderrStream = {
+      write(chunk: Buffer) {
+        stderr += chunk.toString("utf8");
+      },
+    } as any;
+
+    docker.modem.demuxStream(stream, stdoutStream, stderrStream);
+    stream.on("end", () => resolve());
+    stream.on("error", (err: Error) => reject(err));
+  });
+
+  const inspect = await exec.inspect();
+  return {
+    stdout,
+    stderr,
+    exitCode: inspect.ExitCode ?? 0,
+  };
+}
+
+/**
  * Compiles a Docker image from a local build directory using a tar stream.
  * Live streams all build steps and compiler logs to the build pipeline logger.
  */

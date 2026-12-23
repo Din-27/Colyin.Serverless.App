@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Loader2, Database, Terminal, Settings } from "lucide-react";
+import { Loader2, Database, Terminal, Settings, TerminalSquare } from "lucide-react";
 import {
   AddonStudioProvider,
   useAddonStudio,
@@ -11,6 +11,7 @@ import { WebSqlStudio } from "./addon-studio/WebSqlStudio";
 import { WebRedisStudio } from "./addon-studio/WebRedisStudio";
 import { AddonSettingsCard } from "./addon-studio/AddonSettingsCard";
 import { SecuritySettingsCard } from "./SecuritySettingsCard";
+import { ContainerTerminal } from "./ContainerTerminal";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 function AddonStudioContent({ addonId }: { addonId: string }) {
@@ -53,6 +54,10 @@ function AddonStudioContent({ addonId }: { addonId: string }) {
           <Settings className="w-3.5 h-3.5 text-amber-500 shrink-0" />
           <span>Configuration & Settings</span>
         </TabsTrigger>
+        <TabsTrigger value="terminal" className="justify-start gap-2.5 py-2 px-3 text-xs w-auto md:w-full">
+          <TerminalSquare className="w-3.5 h-3.5 shrink-0" />
+          <span>Terminal</span>
+        </TabsTrigger>
       </TabsList>
 
       {/* shadcn UI TabsContent */}
@@ -71,6 +76,9 @@ function AddonStudioContent({ addonId }: { addonId: string }) {
         <TabsContent value="settings" className="space-y-6">
           <AddonSettingsCard />
           <SecuritySettingsCard resourceType="addon" resourceId={addonId} />
+        </TabsContent>
+        <TabsContent value="terminal">
+          <ContainerTerminal resourceType="addon" resourceId={addonId} />
         </TabsContent>
       </div>
     </Tabs>

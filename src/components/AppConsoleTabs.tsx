@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Copy,
+  TerminalSquare,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -39,6 +40,7 @@ import { TabEnvironment } from "./app-console/TabEnvironment";
 import { TabDomainsSettings } from "./app-console/TabDomainsSettings";
 import { AppReplicasPanel } from "./AppReplicasPanel";
 import { SecuritySettingsCard } from "./SecuritySettingsCard";
+import { ContainerTerminal } from "./ContainerTerminal";
 
 function AppConsoleContent() {
   const {
@@ -58,6 +60,7 @@ function AppConsoleContent() {
     { id: "overview", label: "Overview", icon: Activity, description: "System telemetry, CPU & memory limits, and runtime access endpoints." },
     { id: "deployments", label: "Deployments", icon: GitCommit, description: "Rollout history, Git commit hashes, and automated build pipelines." },
     { id: "logs", label: "Docker Logs", icon: Terminal, description: "Live streaming container output, build events, and stderr diagnostics." },
+    { id: "terminal", label: "Terminal", icon: TerminalSquare, description: "Interactive container CLI shell for debugging and maintenance." },
     { id: "env", label: "Environment", icon: Key, description: "Encrypted environment variables and application secrets injected at runtime." },
     { id: "replicas", label: "Replicas & Failover", icon: Copy, description: "Replicate this application and switch traffic to healthy instances." },
     { id: "settings", label: "Network & Domains", icon: Settings, description: "Traefik ingress routes, SSL certificates, and cgroups resource limits." },
@@ -181,6 +184,9 @@ function AppConsoleContent() {
         </TabsContent>
         <TabsContent value="logs">
           <TabDockerLogs />
+        </TabsContent>
+        <TabsContent value="terminal">
+          <ContainerTerminal resourceType="app" resourceId={app.id} />
         </TabsContent>
         <TabsContent value="env">
           <TabEnvironment />
