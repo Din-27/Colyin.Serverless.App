@@ -9,6 +9,7 @@ export type SettingsTabKey =
   | "oauth"
   | "ingress"
   | "mcp"
+  | "server"
   | "maintenance"
   | "appearance";
 

@@ -12,6 +12,7 @@ import {
   Coffee,
   HardDrive,
   Sparkles,
+  Server,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -27,6 +28,7 @@ import { TabWildcardIngress } from "@/components/settings/TabWildcardIngress";
 import { TabMcpIntegration } from "@/components/settings/TabMcpIntegration";
 import { TabMaintenance } from "@/components/settings/TabMaintenance";
 import { TabAppearance } from "@/components/settings/TabAppearance";
+import { TabServerSpecs } from "@/components/settings/TabServerSpecs";
 
 function SettingsContent() {
   const { activeTab, setActiveTab } = useSettings();
@@ -37,6 +39,7 @@ function SettingsContent() {
     { id: "oauth", label: "GitHub OAuth", icon: KeyRound },
     { id: "ingress", label: "Domain & SSL", icon: Globe },
     { id: "mcp", label: "AI & MCP Integration", icon: Sparkles },
+    { id: "server", label: "Server Specs", icon: Server },
     { id: "maintenance", label: "Maintenance & Database", icon: HardDrive },
     { id: "appearance", label: "Appearance", icon: Palette },
   ];
@@ -92,6 +95,9 @@ function SettingsContent() {
         </TabsContent>
         <TabsContent value="mcp">
           <TabMcpIntegration />
+        </TabsContent>
+        <TabsContent value="server">
+          <TabServerSpecs />
         </TabsContent>
         <TabsContent value="maintenance">
           <TabMaintenance />
