@@ -59,26 +59,22 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col font-sans antialiased selection:bg-primary/20 selection:text-foreground">
         <ThemeProvider>
-          <div className="min-h-screen flex flex-col md:flex-row">
-            <Navbar />
-            <div className="flex-1 flex flex-col min-w-0">
-              <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
-                {children}
-              </main>
-              <footer className="w-full border-t border-border/70 py-6 text-xs text-muted-foreground mt-auto bg-background/50">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-foreground">Colyin</span>
-                    <span>&bull;</span>
-                    <span>Self-Hosted Serverless Engine</span>
-                  </div>
-                  <div className="text-muted-foreground text-[11px]">
-                    <span>&copy; {new Date().getFullYear()} Colyin Platform. All rights reserved.</span>
-                  </div>
-                </div>
-              </footer>
+          <Navbar />
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+            {children}
+          </main>
+          <footer className="w-full border-t border-border/70 py-6 text-xs text-muted-foreground mt-auto bg-background/50">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-foreground">Colyin</span>
+                <span>&bull;</span>
+                <span>Self-Hosted Serverless Engine</span>
+              </div>
+              <div className="text-muted-foreground text-[11px]">
+                <span>&copy; {new Date().getFullYear()} Colyin Platform. All rights reserved.</span>
+              </div>
             </div>
-          </div>
+          </footer>
         </ThemeProvider>
       </body>
     </html>
