@@ -110,45 +110,20 @@ export function ContainerTerminal({
     }
   };
 
-  const promptLabel = `root@${resourceType}:~#`;
+  const promptLabel = "$";
 
   return (
     <div
-      className="rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-100 overflow-hidden shadow-sm"
+      className="rounded-lg border border-zinc-800 bg-black text-zinc-100 font-mono text-xs overflow-hidden"
       onClick={() => inputRef.current?.focus()}
     >
-      {/* Terminal Window Title Bar */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-zinc-900 border-b border-zinc-800 select-none">
-        <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-          <span className="ml-2 text-xs font-mono text-zinc-400">
-            /bin/sh — {resourceType}
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            setHistory([]);
-            inputRef.current?.focus();
-          }}
-          className="inline-flex items-center gap-1 text-[11px] font-mono text-zinc-400 hover:text-zinc-200 transition cursor-pointer"
-          title="Clear terminal"
-        >
-          <Trash2 className="w-3 h-3" />
-          <span>clear</span>
-        </button>
-      </div>
-
       {/* Terminal Body */}
       <div
         ref={outputRef}
-        className="h-[420px] overflow-y-auto p-4 font-mono text-xs space-y-2 cursor-text"
+        className="h-[440px] overflow-y-auto p-3.5 space-y-1.5 cursor-text"
       >
         <div className="text-zinc-500">
-          Connected to {resourceType} container shell. Type a command and press Enter.
+          sh ({resourceType}) - ketik perintah atau &apos;clear&apos;
         </div>
 
         {history.map((entry) => (
