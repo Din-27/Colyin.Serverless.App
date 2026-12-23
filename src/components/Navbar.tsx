@@ -12,6 +12,7 @@ import {
   Server,
   Radio,
   FolderKanban,
+  BookOpen,
   Coffee,
   ChevronDown,
   Settings,
@@ -82,6 +83,7 @@ export function Navbar() {
   const navItems = [
     { href: "/", label: "Projects", icon: FolderKanban, exact: true },
     { href: "/overview", label: "Overview", icon: Activity, exact: false },
+    { href: "/docs", label: "Docs", icon: BookOpen, exact: false },
   ];
 
   return (
