@@ -194,15 +194,11 @@ export function ProjectDetailView({
           </Button>
 
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                className="h-9 w-9 cursor-pointer"
-                aria-label="Project options"
-              >
-                <MoreVertical className="w-4 h-4" />
-              </Button>
+            <DropdownMenuTrigger
+              className="inline-flex items-center justify-center rounded-lg border border-border bg-card hover:bg-accent text-foreground h-9 w-9 cursor-pointer transition-colors shadow-xs"
+              aria-label="Project options"
+            >
+              <MoreVertical className="w-4 h-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 p-2 space-y-1.5">
               <div className="w-full [&>*]:w-full">
