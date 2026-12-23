@@ -147,31 +147,8 @@ export function ServerTaskList() {
           </Button>
         </div>
 
-        {/* Filter & Search Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3">
-          <div className="flex flex-wrap items-center gap-1 bg-secondary/80 p-1 rounded-lg border border-border">
-            {(["ALL", "CONTAINER", "NATIVE_PROCESS", "DEPLOYMENT"] as const).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setFilter(tab)}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
-                  filter === tab
-                    ? "bg-background text-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {tab === "ALL"
-                  ? "All"
-                  : tab === "CONTAINER"
-                  ? "Containers"
-                  : tab === "NATIVE_PROCESS"
-                  ? "Native"
-                  : "Builds"}
-              </button>
-            ))}
-          </div>
-
+        {/* Search Bar */}
+        <div className="pt-3">
           <div className="relative w-full sm:w-64">
             <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -186,7 +163,32 @@ export function ServerTaskList() {
       </CardHeader>
 
       <CardContent>
-        {loading && tasks.length === 0 ? (
+        <div className="flex flex-col md:flex-row gap-6 items-start">
+          <aside className="w-full md:w-48 shrink-0 flex flex-row md:flex-col gap-1 overflow-x-auto pb-1 md:pb-0">
+            {(["ALL", "CONTAINER", "NATIVE_PROCESS", "DEPLOYMENT"] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setFilter(tab)}
+                className={`px-3 py-2 rounded-lg text-xs font-medium transition text-left whitespace-nowrap cursor-pointer ${
+                  filter === tab
+                    ? "bg-secondary text-foreground font-semibold"
+                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                }`}
+              >
+                {tab === "ALL"
+                  ? "All"
+                  : tab === "CONTAINER"
+                  ? "Containers"
+                  : tab === "NATIVE_PROCESS"
+                  ? "Native"
+                  : "Builds"}
+              </button>
+            ))}
+          </aside>
+
+          <div className="flex-1 min-w-0 w-full">
+            {loading && tasks.length === 0 ? (
           <div className="p-8 text-center text-xs text-muted-foreground">
             Memuat daftar task server...
           </div>
@@ -277,6 +279,8 @@ export function ServerTaskList() {
             })}
           </div>
         )}
+          </div>
+        </div>
       </CardContent>
     </Card>
   );
