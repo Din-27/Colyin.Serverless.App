@@ -20,11 +20,20 @@ export async function getWildcardBaseDomain(): Promise<string> {
     console.warn("[getWildcardBaseDomain] Database lookup failed, using fallback:", err);
   }
 
-  return (
+  const envWildcard =
     process.env.WILDCARD_DOMAIN?.trim() ||
-    process.env.NEXT_PUBLIC_WILDCARD_DOMAIN?.trim() ||
-    DEFAULT_WILDCARD_DOMAIN
-  );
+    process.env.NEXT_PUBLIC_WILDCARD_DOMAIN?.trim();
+
+  if (envWildcard && !envWildcard.includes("sslip.io")) {
+    return sanitizeDomain(envWildcard);
+  }
+
+  const paasDomain = process.env.PAAS_DOMAIN?.trim();
+  if (paasDomain && paasDomain !== "localhost" && paasDomain !== "127.0.0.1") {
+    return sanitizeDomain(paasDomain);
+  }
+
+  return envWildcard ? sanitizeDomain(envWildcard) : DEFAULT_WILDCARD_DOMAIN;
 }
 
 /**
