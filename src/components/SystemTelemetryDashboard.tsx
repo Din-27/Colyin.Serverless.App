@@ -242,9 +242,13 @@ export function SystemTelemetryDashboard() {
         </div>
       </div>
 
-      {/* Navigation Tabs: Standard Shadcn UI TabsList */}
-      <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as any)} className="space-y-6">
-        <TabsList className="bg-muted/60 p-1 rounded-xl border border-border h-auto gap-1 overflow-x-auto max-w-full">
+      {/* Navigation Sidebar + Content */}
+      <Tabs
+        value={activeTab}
+        onValueChange={(val) => setActiveTab(val as any)}
+        className="flex flex-col md:flex-row gap-6 items-start"
+      >
+        <TabsList className="flex flex-row md:flex-col items-stretch justify-start bg-muted/60 p-1.5 rounded-xl border border-border h-auto gap-1 overflow-x-auto max-w-full w-full md:w-60 shrink-0">
           {[
             { id: "overview", label: "Overview", icon: Activity },
             { id: "cpu", label: `CPU (${currentMetrics?.metrics?.cpu?.percent ?? 0}%)`, icon: Cpu },
@@ -257,14 +261,16 @@ export function SystemTelemetryDashboard() {
               <TabsTrigger
                 key={tab.id}
                 value={tab.id}
-                className="gap-2 py-1.5 px-3 text-xs"
+                className="justify-start gap-2.5 py-2 px-3 text-xs w-auto md:w-full"
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span>{tab.label}</span>
               </TabsTrigger>
             );
           })}
         </TabsList>
+
+        <div className="flex-1 min-w-0 w-full">
 
       {/* TAB 1: OVERVIEW COMPREHENSIVE */}
       {activeTab === "overview" && (
@@ -735,6 +741,7 @@ export function SystemTelemetryDashboard() {
           </div>
         </div>
       )}
+        </div>
       </Tabs>
     </div>
   );
