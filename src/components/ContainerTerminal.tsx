@@ -1,9 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { TerminalSquare, Play, Trash2 } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Trash2 } from "lucide-react";
 
 interface TerminalEntry {
   id: number;
@@ -31,21 +29,28 @@ export function ContainerTerminal({
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [histIdx, setHistIdx] = useState(-1);
   const outputRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (outputRef.current) {
       outputRef.current.scrollTop = outputRef.current.scrollHeight;
     }
-  }, [history]);
+  }, [history, running]);
 
-  const runCommand = async (cmdToRun?: string) => {
-    const cmd = (cmdToRun ?? command).trim();
+  const runCommand = async () => {
+    const cmd = command.trim();
     if (!cmd || running) return;
+
+    if (cmd === "clear") {
+      setHistory([]);
+      setCommand("");
+      return;
+    }
 
     setRunning(true);
     setCmdHistory((prev) => [cmd, ...prev.slice(0, 49)]);
     setHistIdx(-1);
-    if (!cmdToRun) setCommand("");
+    setCommand("");
 
     try {
       const res = await fetch(endpoint, {
@@ -54,29 +59,16 @@ export function ContainerTerminal({
         body: JSON.stringify({ command: cmd }),
       });
       const data = await res.json();
-      if (!res.ok || !data.success) {
-        setHistory((prev) => [
-          ...prev,
-          {
-            id: Date.now(),
-            command: cmd,
-            stdout: "",
-            stderr: data.error || "Command failed",
-            exitCode: 1,
-          },
-        ]);
-      } else {
-        setHistory((prev) => [
-          ...prev,
-          {
-            id: Date.now(),
-            command: cmd,
-            stdout: data.stdout || "",
-            stderr: data.stderr || "",
-            exitCode: data.exitCode ?? 0,
-          },
-        ]);
-      }
+      setHistory((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          command: cmd,
+          stdout: res.ok && data.success ? data.stdout || "" : "",
+          stderr: res.ok && data.success ? data.stderr || "" : data.error || "Command failed",
+          exitCode: res.ok && data.success ? data.exitCode ?? 0 : 1,
+        },
+      ]);
     } catch (err: any) {
       setHistory((prev) => [
         ...prev,
@@ -90,6 +82,7 @@ export function ContainerTerminal({
       ]);
     } finally {
       setRunning(false);
+      setTimeout(() => inputRef.current?.focus(), 10);
     }
   };
 
@@ -117,111 +110,89 @@ export function ContainerTerminal({
     }
   };
 
-  const quickCommands = ["ls -la", "whoami", "ps aux", "env | sort"];
+  const promptLabel = `root@${resourceType}:~#`;
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-4">
-        <div>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <TerminalSquare className="w-4 h-4 text-muted-foreground" />
-            <span>Container CLI Terminal</span>
-          </CardTitle>
-          <CardDescription>
-            Jalankan perintah shell (`/bin/sh`) langsung di dalam container {resourceType === "app" ? "aplikasi" : "addon"} yang sedang berjalan.
-          </CardDescription>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setHistory([])}
-          disabled={history.length === 0}
-          className="h-8 gap-1.5 text-xs shrink-0"
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-          <span>Clear</span>
-        </Button>
-      </CardHeader>
-
-      <CardContent className="space-y-3">
-        {/* Quick Commands */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {quickCommands.map((qc) => (
-            <button
-              key={qc}
-              type="button"
-              onClick={() => runCommand(qc)}
-              disabled={running}
-              className="px-2 py-1 rounded-md border border-border bg-muted/40 hover:bg-muted text-[11px] font-mono text-muted-foreground hover:text-foreground transition cursor-pointer"
-            >
-              {qc}
-            </button>
-          ))}
-        </div>
-
-        {/* Terminal Output */}
-        <div
-          ref={outputRef}
-          className="h-80 overflow-y-auto rounded-xl border border-border bg-zinc-950 text-zinc-100 p-4 font-mono text-xs space-y-3"
-        >
-          {history.length === 0 ? (
-            <div className="text-zinc-500">
-              Ketik perintah di bawah lalu tekan Enter untuk menjalankan di dalam container...
-            </div>
-          ) : (
-            history.map((entry) => (
-              <div key={entry.id} className="space-y-1">
-                <div className="flex items-center gap-2 text-emerald-400">
-                  <span>$</span>
-                  <span className="font-semibold">{entry.command}</span>
-                </div>
-                {entry.stdout && (
-                  <pre className="whitespace-pre-wrap break-words text-zinc-200 leading-relaxed">
-                    {entry.stdout}
-                  </pre>
-                )}
-                {entry.stderr && (
-                  <pre className="whitespace-pre-wrap break-words text-rose-400 leading-relaxed">
-                    {entry.stderr}
-                  </pre>
-                )}
-                {entry.exitCode !== 0 && (
-                  <div className="text-[10px] text-rose-400/80">
-                    exit code: {entry.exitCode}
-                  </div>
-                )}
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* Command Input */}
+    <div
+      className="rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-100 overflow-hidden shadow-sm"
+      onClick={() => inputRef.current?.focus()}
+    >
+      {/* Terminal Window Title Bar */}
+      <div className="flex items-center justify-between px-4 py-2.5 bg-zinc-900 border-b border-zinc-800 select-none">
         <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-muted-foreground">
-              $
-            </span>
-            <input
-              type="text"
-              value={command}
-              onChange={(e) => setCommand(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Masukkan perintah CLI (contoh: ls -la, cat package.json)..."
-              disabled={running}
-              className="w-full pl-7 pr-3 py-2 rounded-lg bg-background border border-input font-mono text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-            />
-          </div>
-          <Button
-            size="sm"
-            onClick={() => runCommand()}
-            disabled={running || !command.trim()}
-            className="h-8 gap-1.5 text-xs shrink-0"
-          >
-            <Play className="w-3.5 h-3.5" />
-            <span>{running ? "Running..." : "Run"}</span>
-          </Button>
+          <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
+          <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+          <span className="ml-2 text-xs font-mono text-zinc-400">
+            /bin/sh — {resourceType}
+          </span>
         </div>
-      </CardContent>
-    </Card>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setHistory([]);
+            inputRef.current?.focus();
+          }}
+          className="inline-flex items-center gap-1 text-[11px] font-mono text-zinc-400 hover:text-zinc-200 transition cursor-pointer"
+          title="Clear terminal"
+        >
+          <Trash2 className="w-3 h-3" />
+          <span>clear</span>
+        </button>
+      </div>
+
+      {/* Terminal Body */}
+      <div
+        ref={outputRef}
+        className="h-[420px] overflow-y-auto p-4 font-mono text-xs space-y-2 cursor-text"
+      >
+        <div className="text-zinc-500">
+          Connected to {resourceType} container shell. Type a command and press Enter.
+        </div>
+
+        {history.map((entry) => (
+          <div key={entry.id} className="space-y-1">
+            <div className="flex items-start gap-2">
+              <span className="text-emerald-400 shrink-0">{promptLabel}</span>
+              <span className="text-zinc-100 break-all">{entry.command}</span>
+            </div>
+            {entry.stdout && (
+              <pre className="whitespace-pre-wrap break-words text-zinc-200 leading-relaxed">
+                {entry.stdout}
+              </pre>
+            )}
+            {entry.stderr && (
+              <pre className="whitespace-pre-wrap break-words text-rose-400 leading-relaxed">
+                {entry.stderr}
+              </pre>
+            )}
+            {entry.exitCode !== 0 && (
+              <div className="text-[11px] text-rose-400/80">
+                [exit {entry.exitCode}]
+              </div>
+            )}
+          </div>
+        ))}
+
+        {/* Inline Active Prompt */}
+        <div className="flex items-center gap-2 pt-0.5">
+          <span className="text-emerald-400 shrink-0">{promptLabel}</span>
+          <input
+            ref={inputRef}
+            type="text"
+            value={command}
+            onChange={(e) => setCommand(e.target.value)}
+            onKeyDown={handleKeyDown}
+            disabled={running}
+            autoFocus
+            spellCheck={false}
+            autoComplete="off"
+            className="flex-1 bg-transparent text-zinc-100 font-mono text-xs focus:outline-none caret-emerald-400"
+            placeholder={running ? "running..." : ""}
+          />
+        </div>
+      </div>
+    </div>
   );
 }
