@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-static";
 
@@ -43,12 +42,13 @@ export default function DocsPage() {
           </p>
         </div>
 
-        <Button asChild variant="outline" size="sm" className="gap-1.5 shrink-0">
-          <Link href="/">
-            <span>Kembali ke Projects</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </Button>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-accent text-foreground text-xs font-medium transition shrink-0"
+        >
+          <span>Kembali ke Projects</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
       </div>
 
       {/* 1. Instalasi */}
