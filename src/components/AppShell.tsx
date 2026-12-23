@@ -12,6 +12,8 @@ import {
   User,
   Menu,
   X,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { ColyinLogo } from "@/components/ColyinLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -31,6 +33,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [online, setOnline] = useState<boolean | null>(null);
   const [user, setUser] = useState<any>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   const isAuthPage = pathname === "/login" || pathname === "/setup" || pathname.startsWith("/docs");
 
@@ -84,20 +87,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     },
   ];
 
-  const SidebarContent = () => (
+  const SidebarContent = ({ isCollapsed = false }: { isCollapsed?: boolean }) => (
     <div className="flex flex-col h-full">
-      <div className="h-14 px-4 flex items-center border-b border-border shrink-0">
+      <div
+        className={cn(
+          "h-14 flex items-center border-b border-border shrink-0",
+          isCollapsed ? "justify-center px-2" : "px-4"
+        )}
+      >
         <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center">
-          <ColyinLogo size={28} showText={true} />
+          <ColyinLogo size={28} showText={!isCollapsed} />
         </Link>
       </div>
 
-      <nav className="flex-1 px-3 py-4 space-y-6 overflow-y-auto">
+      <nav className="flex-1 px-2.5 py-4 space-y-6 overflow-y-auto">
         {navGroups.map((group) => (
           <div key={group.title} className="space-y-1">
-            <div className="px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              {group.title}
-            </div>
+            {!isCollapsed && (
+              <div className="px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {group.title}
+              </div>
+            )}
             {group.items.map((item) => {
               const Icon = item.icon;
               const isActive = item.exact
@@ -111,15 +121,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   target={item.external ? "_blank" : undefined}
                   rel={item.external ? "noopener noreferrer" : undefined}
                   onClick={() => setMobileOpen(false)}
+                  title={isCollapsed ? item.label : undefined}
                   className={cn(
-                    "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors",
+                    "flex items-center rounded-lg text-xs font-medium transition-colors",
+                    isCollapsed ? "justify-center p-2.5" : "gap-2.5 px-3 py-2",
                     isActive
                       ? "bg-primary/10 text-primary font-semibold"
                       : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
                   )}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
+                  {!isCollapsed && <span>{item.label}</span>}
                 </Link>
               );
             })}
@@ -132,8 +144,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex bg-background text-foreground">
       {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:block w-60 shrink-0 border-r border-border bg-card/50 sticky top-0 h-screen">
-        <SidebarContent />
+      <aside
+        className={cn(
+          "hidden lg:block shrink-0 border-r border-border bg-card/50 sticky top-0 h-screen transition-all duration-200",
+          collapsed ? "w-16" : "w-60"
+        )}
+      >
+        <SidebarContent isCollapsed={collapsed} />
       </aside>
 
       {/* Mobile Sidebar Overlay */}
@@ -169,6 +186,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setCollapsed((prev) => !prev)}
+              className="hidden lg:inline-flex p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer"
+              aria-label={collapsed ? "Expand sidebar" : "Minimize sidebar"}
+              title={collapsed ? "Expand sidebar" : "Minimize sidebar"}
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="w-4 h-4" />
+              ) : (
+                <PanelLeftClose className="w-4 h-4" />
+              )}
             </button>
           </div>
 
