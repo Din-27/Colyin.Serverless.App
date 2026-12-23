@@ -140,49 +140,52 @@ export function ProjectDetailView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* View Mode Toggle Button */}
+          {/* View Mode Toggle Button (Icon-only) */}
           <div className="flex items-center gap-1 bg-secondary/80 p-1 rounded-lg border border-border mr-1">
             <Button
               variant={viewMode === "canvas" ? "default" : "ghost"}
-              size="sm"
+              size="icon"
               onClick={() => handleSetViewMode("canvas")}
+              title="Canvas View"
+              aria-label="Canvas View"
               className={cn(
-                "h-7 px-2.5 text-xs gap-1.5 cursor-pointer",
+                "h-7 w-7 cursor-pointer",
                 viewMode === "canvas"
-                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
               <Workflow className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Canvas</span>
             </Button>
             <Button
               variant={viewMode === "grid" ? "default" : "ghost"}
-              size="sm"
+              size="icon"
               onClick={() => handleSetViewMode("grid")}
+              title="Grid View"
+              aria-label="Grid View"
               className={cn(
-                "h-7 px-2.5 text-xs gap-1.5 cursor-pointer",
+                "h-7 w-7 cursor-pointer",
                 viewMode === "grid"
-                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Grid</span>
             </Button>
             <Button
               variant={viewMode === "list" ? "default" : "ghost"}
-              size="sm"
+              size="icon"
               onClick={() => handleSetViewMode("list")}
+              title="List View"
+              aria-label="List View"
               className={cn(
-                "h-7 px-2.5 text-xs gap-1.5 cursor-pointer",
+                "h-7 w-7 cursor-pointer",
                 viewMode === "list"
-                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
               <List className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">List</span>
             </Button>
           </div>
 
