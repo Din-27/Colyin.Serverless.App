@@ -128,42 +128,40 @@ export function Navbar() {
           {/* Docker Engine Status Indicator */}
           <div
             className={cn(
-              "hidden sm:inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono font-medium border transition-colors shadow-xs",
+              "inline-flex items-center justify-center w-8 h-8 rounded-full border transition-colors shadow-xs",
               online === true
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/60"
+                ? "bg-emerald-50 border-emerald-200 dark:bg-emerald-950/60 dark:border-emerald-800/60"
                 : online === false
-                  ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-400 dark:border-rose-800/60"
-                  : "bg-secondary text-foreground border-border"
+                  ? "bg-rose-50 border-rose-200 dark:bg-rose-950/60 dark:border-rose-800/60"
+                  : "bg-secondary border-border"
             )}
-            title={online ? "Docker Engine is connected & healthy" : "Docker Engine unreachable"}
+            title={
+              online === true
+                ? "Engine Ready: Docker Engine is connected & healthy"
+                : online === false
+                  ? "Engine Offline: Docker Engine unreachable"
+                  : "Checking Docker Engine..."
+            }
+            aria-label={
+              online === true
+                ? "Engine Ready"
+                : online === false
+                  ? "Engine Offline"
+                  : "Checking Docker Engine"
+            }
           >
-            <span className="relative flex h-2 w-2">
+            <span className="relative flex h-2.5 w-2.5">
               {online && (
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               )}
               <span
                 className={cn(
-                  "relative inline-flex rounded-full h-2 w-2",
+                  "relative inline-flex rounded-full h-2.5 w-2.5",
                   online === true ? "bg-emerald-500" : online === false ? "bg-rose-500" : "bg-muted-foreground"
                 )}
               />
             </span>
-            <span>{online ? "Engine Ready" : online === false ? "Engine Offline" : "Checking..."}</span>
           </div>
-
-          {/* Trakter Developer / SociaBuzz Tribe */}
-          <a
-            href="https://sociabuzz.com/herdin27/tribe"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-black dark:text-amber-400 transition shadow-xs cursor-pointer group"
-            title="Trakter Developer via SociaBuzz Tribe"
-          >
-            <Coffee className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform" />
-            <span className="hidden sm:inline text-black dark:text-amber-400 font-medium">
-              Trakter Developer
-            </span>
-          </a>
 
           <ThemeToggle />
 
