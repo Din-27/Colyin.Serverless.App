@@ -18,6 +18,8 @@ import {
   ArrowRight,
   Layers,
   Cpu,
+  TerminalSquare,
+  Users,
 } from "lucide-react";
 import { ColyinLogo } from "@/components/ColyinLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -61,6 +63,13 @@ const DOC_SECTIONS: DocSection[] = [
     summary: "Replikasi aplikasi dan switch traffic antar server saat terjadi error.",
   },
   {
+    id: "cli-terminal",
+    group: "Core Features",
+    title: "Container CLI Terminal",
+    icon: TerminalSquare,
+    summary: "Akses shell /bin/sh langsung di dalam container aplikasi dan add-ons.",
+  },
+  {
     id: "addons",
     group: "Core Features",
     title: "Databases & Add-ons",
@@ -80,6 +89,13 @@ const DOC_SECTIONS: DocSection[] = [
     title: "Security Hardening",
     icon: ShieldCheck,
     summary: "HTTP security headers, rate limiting login, dan custom container hardening.",
+  },
+  {
+    id: "multi-tenant",
+    group: "Security & Ops",
+    title: "Multi-Tenant & Self-Register",
+    icon: Users,
+    summary: "Isolasi kepemilikan project per user, kuota plan, dan registrasi publik.",
   },
   {
     id: "monitoring",
@@ -303,6 +319,18 @@ export function DocsLayout() {
             </p>
           </section>
 
+          {/* Container CLI Terminal */}
+          <section id="cli-terminal" className="scroll-mt-24 space-y-3 border-t border-border pt-8">
+            <h2 className="text-xl font-bold text-foreground">Container CLI Terminal</h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Setiap aplikasi (<code className="font-mono">/apps/[id]</code>) dan add-on (
+              <code className="font-mono">/addons/[id]</code>) memiliki tab <strong>Terminal</strong>{" "}
+              untuk menjalankan perintah shell (<code className="font-mono">/bin/sh</code>) langsung
+              di dalam container yang sedang berjalan, lengkap dengan riwayat perintah dan{" "}
+              <code className="font-mono">clear</code>.
+            </p>
+          </section>
+
           {/* Databases & Add-ons */}
           <section id="addons" className="scroll-mt-24 space-y-3 border-t border-border pt-8">
             <h2 className="text-xl font-bold text-foreground">Databases & Add-ons</h2>
@@ -343,6 +371,17 @@ export function DocsLayout() {
                 secara independen.
               </li>
             </ul>
+          </section>
+
+          {/* Multi-Tenant & Self-Register */}
+          <section id="multi-tenant" className="scroll-mt-24 space-y-3 border-t border-border pt-8">
+            <h2 className="text-xl font-bold text-foreground">Multi-Tenant & Self-Registration</h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Colyin mendukung mode SaaS multi-tenant dengan kepemilikan project per user (
+              <code className="font-mono">ownerId</code>), kuota paket (<code className="font-mono">plan</code>{" "}
+              & <code className="font-mono">maxProjects</code>), serta endpoint registrasi publik{" "}
+              <code className="font-mono">POST /api/auth/register</code> yang dilindungi rate limiting.
+            </p>
           </section>
 
           {/* Overview & Server Specs */}
