@@ -19,6 +19,8 @@ import {
   Layers,
   Cpu,
 } from "lucide-react";
+import { ColyinLogo } from "@/components/ColyinLogo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Badge } from "@/components/ui/badge";
 
 interface DocSection {
@@ -148,7 +150,29 @@ export function DocsLayout() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Standalone Docs Header */}
+      <header className="sticky top-0 z-40 h-14 border-b border-border bg-background/95 backdrop-blur">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5">
+            <ColyinLogo size={28} showText={true} />
+            <Badge variant="secondary" className="font-mono text-[10px]">
+              Docs
+            </Badge>
+          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Dashboard
+            </Link>
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
       <div className="flex flex-col lg:flex-row gap-8 items-start">
         {/* Left Sidebar (Mintlify-style) */}
         <aside className="w-full lg:w-64 shrink-0 lg:sticky lg:top-20 space-y-4">
@@ -378,6 +402,7 @@ export function DocsLayout() {
             ))}
           </ul>
         </aside>
+      </div>
       </div>
     </div>
   );
