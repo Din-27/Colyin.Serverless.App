@@ -75,7 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       items: [
         { href: "/", label: "Projects", icon: FolderKanban, exact: true, external: false },
         { href: "/overview", label: "Overview", icon: Activity, exact: false, external: false },
-        { href: "/docs", label: "Docs", icon: BookOpen, exact: false, external: true },
+        { href: "/docs", label: "Docs", icon: BookOpen, exact: false, external: false },
       ],
     },
     {
