@@ -32,7 +32,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<any>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isAuthPage = pathname === "/login" || pathname === "/setup";
+  const isAuthPage = pathname === "/login" || pathname === "/setup" || pathname.startsWith("/docs");
 
   useEffect(() => {
     if (isAuthPage) return;
@@ -73,14 +73,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     {
       title: "Platform",
       items: [
-        { href: "/", label: "Projects", icon: FolderKanban, exact: true },
-        { href: "/overview", label: "Overview", icon: Activity, exact: false },
-        { href: "/docs", label: "Docs", icon: BookOpen, exact: false },
+        { href: "/", label: "Projects", icon: FolderKanban, exact: true, external: false },
+        { href: "/overview", label: "Overview", icon: Activity, exact: false, external: false },
+        { href: "/docs", label: "Docs", icon: BookOpen, exact: false, external: true },
       ],
     },
     {
       title: "Account",
-      items: [{ href: "/settings", label: "Settings", icon: Settings, exact: false }],
+      items: [{ href: "/settings", label: "Settings", icon: Settings, exact: false, external: false }],
     },
   ];
 
@@ -108,6 +108,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  target={item.external ? "_blank" : undefined}
+                  rel={item.external ? "noopener noreferrer" : undefined}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
                     "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors",
