@@ -399,13 +399,27 @@ export function DocsLayout() {
           <section id="mcp-api" className="scroll-mt-24 space-y-3 border-t border-border pt-8">
             <h2 className="text-xl font-bold text-foreground">AI & MCP Integration</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Colyin menyediakan endpoint MCP (<code className="font-mono">/api/mcp</code>) yang dapat
-              dikonfigurasi melalui{" "}
+              Colyin menyediakan endpoint MCP (<code className="font-mono">/api/mcp</code>) untuk
+              menghubungkan AI assistant (Antigravity, Cursor, Claude Desktop) dengan manajemen
+              project, logs, dan deployment. Buat satu atau lebih <strong>MCP API Keys</strong> di{" "}
               <Link href="/settings" className="text-primary underline">
                 Settings → AI & MCP Integration
               </Link>{" "}
-              untuk menghubungkan AI assistant dengan manajemen project dan deployment.
+              (atau set <code className="font-mono">MCP_TOKEN</code> di <code className="font-mono">.env</code>).
             </p>
+            <CodeBlock
+              label="mcp_config.json / .cursor/mcp.json"
+              code={`{
+  "mcpServers": {
+    "colyin": {
+      "url": "https://domain-anda.com/api/mcp",
+      "headers": {
+        "Authorization": "Bearer colyin_mcp_xxxxxxxxxxxxxxxx"
+      }
+    }
+  }
+}`}
+            />
             <div className="pt-2">
               <Link
                 href="/"
