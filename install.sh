@@ -156,6 +156,37 @@ fi
 chmod 600 "${INSTALL_DIR}/colyin-credentials.txt" 2>/dev/null || true
 chmod 600 "${INSTALL_DIR}/data/colyin-credentials.txt" 2>/dev/null || true
 
+# 8. Auto-configure Nginx + HTTPS (Certbot) for Colyin Panel & MCP endpoint
+if [ -n "${SERVER_IP:-}" ] && command -v nginx >/dev/null 2>&1; then
+  PANEL_DOMAIN="colyin.${SERVER_IP}.sslip.io"
+  echo "[Info] Configuring Nginx reverse proxy for https://${PANEL_DOMAIN} -> 127.0.0.1:${COLYIN_PORT}..."
+  cat <<EOF > /etc/nginx/sites-available/colyin-panel
+server {
+    listen 80;
+    server_name ${PANEL_DOMAIN};
+
+    location / {
+        proxy_pass http://127.0.0.1:${COLYIN_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
+}
+EOF
+  ln -sf /etc/nginx/sites-available/colyin-panel /etc/nginx/sites-enabled/colyin-panel
+  if nginx -t >/dev/null 2>&1; then
+    systemctl reload nginx >/dev/null 2>&1 || true
+    if command -v certbot >/dev/null 2>&1; then
+      certbot --nginx --non-interactive --agree-tos --register-unsafely-without-email -d "${PANEL_DOMAIN}" >/dev/null 2>&1 || true
+      systemctl reload nginx >/dev/null 2>&1 || true
+    fi
+  fi
+fi
+
 echo ""
 echo "=========================================================="
 echo "    Colyin is successfully deployed and running!          "
