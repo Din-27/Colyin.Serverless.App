@@ -116,7 +116,7 @@ export function buildHostConfig(
   const MemorySwap = Memory; // Disable swap to avoid disk thrashing
 
   const noNewPrivileges = security.noNewPrivileges ?? true;
-  const dropAllCaps = security.dropAllCaps ?? true;
+  const dropAllCaps = security.dropAllCaps ?? false;
   const readOnlyRootfs = security.readOnlyRootfs ?? false;
   const pidsLimit = security.pidsLimit ?? 512;
 
