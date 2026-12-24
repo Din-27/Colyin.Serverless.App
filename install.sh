@@ -14,7 +14,7 @@ fi
 
 # 2. Update package cache and install prerequisites
 echo "[1/5] Updating apt packages and installing curl & git..."
-apt-get update -qq
+apt-get update -qq --allow-releaseinfo-change
 apt-get install -y -qq curl git apt-transport-https ca-certificates gnupg lsb-release
 
 # 3. Install Docker Engine & Docker Compose if not present
@@ -29,7 +29,7 @@ if ! command -v docker &> /dev/null; then
     $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
     tee /etc/apt/sources.list.d/docker.list > /dev/null
 
-  apt-get update -qq
+  apt-get update -qq --allow-releaseinfo-change
   apt-get install -y -qq docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
   systemctl enable --now docker
 else
