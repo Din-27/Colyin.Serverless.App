@@ -55,12 +55,10 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full`}
     >
-      <head>
-        <Script id="theme-init" strategy="beforeInteractive">
+      <body className="min-h-full flex flex-col font-sans antialiased selection:bg-primary/20 selection:text-foreground">
+        <Script id="theme-init" strategy="afterInteractive">
           {themeInitScript}
         </Script>
-      </head>
-      <body className="min-h-full flex flex-col font-sans antialiased selection:bg-primary/20 selection:text-foreground">
         <ThemeProvider>
           <AppShell>{children}</AppShell>
         </ThemeProvider>
