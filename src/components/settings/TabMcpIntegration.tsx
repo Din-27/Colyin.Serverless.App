@@ -87,6 +87,56 @@ export function TabMcpIntegration() {
               label="Salin URL"
             />
           </div>
+
+          <div className="pt-2 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-foreground">
+                Cara Koneksi (Cursor / Antigravity / Claude Desktop):
+              </span>
+              <CopyButton
+                text={JSON.stringify(
+                  {
+                    mcpServers: {
+                      colyin: {
+                        url:
+                          typeof window !== "undefined"
+                            ? `${window.location.origin}/api/mcp`
+                            : "https://your-domain.com/api/mcp",
+                        headers: {
+                          Authorization: "Bearer YOUR_MCP_TOKEN",
+                        },
+                      },
+                    },
+                  },
+                  null,
+                  2
+                )}
+                label="Salin Config"
+              />
+            </div>
+            <pre className="p-3 rounded-lg bg-background border border-border font-mono text-[11px] text-foreground overflow-x-auto leading-relaxed">
+              {JSON.stringify(
+                {
+                  mcpServers: {
+                    colyin: {
+                      url:
+                        typeof window !== "undefined"
+                          ? `${window.location.origin}/api/mcp`
+                          : "https://your-domain.com/api/mcp",
+                      headers: {
+                        Authorization: "Bearer YOUR_MCP_TOKEN",
+                      },
+                    },
+                  },
+                },
+                null,
+                2
+              )}
+            </pre>
+            <p className="text-[11px] text-muted-foreground">
+              Tempelkan konfigurasi di atas ke file <code className="font-mono">mcp_config.json</code> (Antigravity/Claude) atau <code className="font-mono">.cursor/mcp.json</code> (Cursor), lalu ganti <code className="font-mono">YOUR_MCP_TOKEN</code> jika server menggunakan autentikasi token.
+            </p>
+          </div>
         </div>
 
         {/* Quick Config Snippets for AI Clients */}
