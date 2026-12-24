@@ -47,10 +47,10 @@ elif [ -f .env ] && grep -q "^COLYIN_PORT=" .env; then
 fi
 
 # If the selected port is currently in use on this server, pick safe port in 3050+ range
-if (command -v ss &>/dev/null && ss -tuln | grep -q ":${COLYIN_PORT} ") || (command -v lsof &>/dev/null && lsof -i:${COLYIN_PORT} &>/dev/null); then
+if (command -v ss >/dev/null 2>&1 && ss -tuln | grep -q ":${COLYIN_PORT} ") || (command -v lsof >/dev/null 2>&1 && lsof -i:${COLYIN_PORT} >/dev/null 2>&1); then
   echo "[Notice] Port ${COLYIN_PORT} is currently in use on this server."
   CANDIDATE=3050
-  while (command -v ss &>/dev/null && ss -tuln | grep -q ":${CANDIDATE} ") || (command -v lsof &>/dev/null && lsof -i:${CANDIDATE} &>/dev/null); do
+  while (command -v ss >/dev/null 2>&1 && ss -tuln | grep -q ":${CANDIDATE} ") || (command -v lsof >/dev/null 2>&1 && lsof -i:${CANDIDATE} >/dev/null 2>&1); do
     CANDIDATE=$((CANDIDATE + 1))
   done
   COLYIN_PORT=${CANDIDATE}
