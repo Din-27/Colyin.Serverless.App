@@ -46,6 +46,12 @@ elif [ -f .env ] && grep -q "^COLYIN_PORT=" .env; then
   COLYIN_PORT=$(grep "^COLYIN_PORT=" .env | cut -d '=' -f2 | tr -d '"' | tr -d "'" | tr -d ' ')
 fi
 
+# Stop existing Colyin controller container so it can be cleanly replaced on the same port
+if command -v docker >/dev/null 2>&1 && [ -n "$(docker ps -aq -f name=^minipaas-controller$ 2>/dev/null)" ]; then
+  echo "[Info] Replacing existing minipaas-controller container..."
+  docker rm -f minipaas-controller >/dev/null 2>&1 || true
+fi
+
 # If the selected port is currently in use on this server, pick safe port in 3050+ range
 if (command -v ss >/dev/null 2>&1 && ss -tuln | grep -q ":${COLYIN_PORT} ") || (command -v lsof >/dev/null 2>&1 && lsof -i:${COLYIN_PORT} >/dev/null 2>&1); then
   echo "[Notice] Port ${COLYIN_PORT} is currently in use on this server."
