@@ -26,6 +26,22 @@ export async function GET() {
 // POST /api/mcp - Standard JSON-RPC 2.0 MCP Endpoint
 export async function POST(req: NextRequest) {
   try {
+    const expectedToken = process.env.MCP_TOKEN?.trim();
+    if (expectedToken) {
+      const authHeader = req.headers.get("authorization") || "";
+      const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+      if (token !== expectedToken) {
+        return NextResponse.json(
+          {
+            jsonrpc: "2.0",
+            id: null,
+            error: { code: -32001, message: "Unauthorized: Invalid or missing MCP_TOKEN" },
+          },
+          { status: 401 }
+        );
+      }
+    }
+
     const body: JsonRpcRequest = await req.json();
 
     if (!body || body.jsonrpc !== "2.0" || !body.method) {
