@@ -161,3 +161,12 @@ model Addon {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 }
+
+model McpApiKey {
+  id         String    @id @default(cuid())
+  name       String
+  keyPrefix  String
+  hashedKey  String    @unique
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+}

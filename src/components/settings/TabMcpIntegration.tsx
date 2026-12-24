@@ -1,10 +1,56 @@
 "use client";
 
-import React from "react";
-import { Sparkles, Globe, Bot } from "lucide-react";
+import React, { useState, useEffect, useCallback } from "react";
+import { Sparkles, Globe, Bot, KeyRound, Plus, Trash2 } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
+import { Button } from "@/components/ui/button";
 
 export function TabMcpIntegration() {
+  const [keys, setKeys] = useState<Array<{ id: string; name: string; keyPrefix: string; lastUsedAt: string | null; createdAt: string }>>([]);
+  const [newKeyName, setNewKeyName] = useState("");
+  const [creatingKey, setCreatingKey] = useState(false);
+  const [newlyCreatedKey, setNewlyCreatedKey] = useState<string | null>(null);
+
+  const loadKeys = useCallback(async () => {
+    try {
+      const res = await fetch("/api/mcp/keys");
+      const data = await res.json();
+      if (data.success) setKeys(data.keys || []);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    loadKeys();
+  }, [loadKeys]);
+
+  const handleGenerateKey = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreatingKey(true);
+    setNewlyCreatedKey(null);
+    try {
+      const res = await fetch("/api/mcp/keys", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newKeyName.trim() || "MCP Key" }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setNewlyCreatedKey(data.key);
+        setNewKeyName("");
+        await loadKeys();
+      }
+    } finally {
+      setCreatingKey(false);
+    }
+  };
+
+  const handleRevokeKey = async (id: string) => {
+    await fetch(`/api/mcp/keys?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    await loadKeys();
+  };
+
   const tools = [
     {
       name: "colyin_list_projects",
@@ -134,9 +180,72 @@ export function TabMcpIntegration() {
               )}
             </pre>
             <p className="text-[11px] text-muted-foreground">
-              Tempelkan konfigurasi di atas ke file <code className="font-mono">mcp_config.json</code> (Antigravity/Claude) atau <code className="font-mono">.cursor/mcp.json</code> (Cursor), lalu ganti <code className="font-mono">YOUR_MCP_TOKEN</code> jika server menggunakan autentikasi token.
+              Tempelkan konfigurasi di atas ke file <code className="font-mono">mcp_config.json</code> (Antigravity/Claude) atau <code className="font-mono">.cursor/mcp.json</code> (Cursor), lalu ganti <code className="font-mono">YOUR_MCP_TOKEN</code> dengan key yang Anda generate di bawah.
             </p>
           </div>
+        </div>
+
+        {/* MCP API Keys Management */}
+        <div className="p-4 rounded-xl bg-muted/40 border border-border space-y-4 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-foreground flex items-center gap-1.5">
+              <KeyRound className="w-3.5 h-3.5 text-foreground" />
+              <span>MCP API Keys ({keys.length})</span>
+            </span>
+          </div>
+
+          <form onSubmit={handleGenerateKey} className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              value={newKeyName}
+              onChange={(e) => setNewKeyName(e.target.value)}
+              placeholder="Nama key (contoh: Cursor Laptop, Antigravity)..."
+              className="flex-1 px-3 py-1.5 rounded-lg bg-background border border-input text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+            />
+            <Button type="submit" size="sm" disabled={creatingKey} className="h-8 gap-1.5 text-xs shrink-0">
+              <Plus className="w-3.5 h-3.5" />
+              <span>{creatingKey ? "Generating..." : "Generate Key"}</span>
+            </Button>
+          </form>
+
+          {newlyCreatedKey && (
+            <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 space-y-1.5">
+              <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                Key berhasil dibuat! Salin sekarang karena tidak akan ditampilkan lagi:
+              </div>
+              <div className="flex items-center justify-between gap-2 p-2 rounded bg-background border border-border font-mono text-[11px]">
+                <span className="truncate select-all">{newlyCreatedKey}</span>
+                <CopyButton text={newlyCreatedKey} label="Salin Key" />
+              </div>
+            </div>
+          )}
+
+          {keys.length > 0 && (
+            <div className="divide-y divide-border rounded-lg border border-border bg-background overflow-hidden">
+              {keys.map((k) => (
+                <div key={k.id} className="p-2.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-foreground truncate">{k.name}</div>
+                    <div className="font-mono text-[11px] text-muted-foreground">
+                      {k.keyPrefix} &bull;{" "}
+                      {k.lastUsedAt
+                        ? `Last used: ${new Date(k.lastUsedAt).toLocaleDateString()}`
+                        : "Never used"}
+                    </div>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleRevokeKey(k.id)}
+                    className="h-7 px-2 text-destructive hover:text-destructive"
+                    title="Revoke key"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Quick Config Snippets for AI Clients */}

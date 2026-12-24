@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
+import { db } from "@/lib/db";
 import { handleMcpJsonRpcRequest, JsonRpcRequest } from "@/lib/mcp/handler";
 import { COLYIN_MCP_TOOLS } from "@/lib/mcp/tools";
 
@@ -26,16 +28,32 @@ export async function GET() {
 // POST /api/mcp - Standard JSON-RPC 2.0 MCP Endpoint
 export async function POST(req: NextRequest) {
   try {
-    const expectedToken = process.env.MCP_TOKEN?.trim();
-    if (expectedToken) {
+    const envToken = process.env.MCP_TOKEN?.trim();
+    const keyCount = await db.mcpApiKey.count();
+
+    if (envToken || keyCount > 0) {
       const authHeader = req.headers.get("authorization") || "";
       const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-      if (token !== expectedToken) {
+
+      let authorized = Boolean(envToken && token && token === envToken);
+      if (!authorized && token && keyCount > 0) {
+        const hashed = crypto.createHash("sha256").update(token).digest("hex");
+        const matched = await db.mcpApiKey.findUnique({ where: { hashedKey: hashed } });
+        if (matched) {
+          authorized = true;
+          await db.mcpApiKey.update({
+            where: { id: matched.id },
+            data: { lastUsedAt: new Date() },
+          });
+        }
+      }
+
+      if (!authorized) {
         return NextResponse.json(
           {
             jsonrpc: "2.0",
             id: null,
-            error: { code: -32001, message: "Unauthorized: Invalid or missing MCP_TOKEN" },
+            error: { code: -32001, message: "Unauthorized: Invalid or missing MCP token" },
           },
           { status: 401 }
         );
