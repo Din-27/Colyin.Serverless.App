@@ -70,6 +70,8 @@ export async function POST(req: Request) {
     if (isPublic) {
       const { allocateUniqueAddonPublicPort } = await import("@/lib/engine/ports");
       publicPort = await allocateUniqueAddonPublicPort("addon_" + Date.now().toString(36));
+      const { openFirewallPort } = await import("@/lib/engine/firewall");
+      await openFirewallPort(publicPort);
     }
 
     const generatedPassword = crypto.randomBytes(12).toString("hex");
