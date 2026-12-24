@@ -97,6 +97,7 @@ export function ProjectDetailView({
   project: ProjectData;
 }) {
   const [viewMode, setViewMode] = useState<"canvas" | "grid" | "list">("canvas");
+  const [addonModalOpen, setAddonModalOpen] = useState(false);
 
   // Persist view preference in localStorage
   useEffect(() => {
@@ -204,14 +205,26 @@ export function ProjectDetailView({
               <MoreVertical className="w-4 h-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 p-2 space-y-1.5">
-              <div className="w-full [&>*]:w-full">
-                <CreateAddonModal projectId={project.id} />
-              </div>
+              <Button
+                variant="outline"
+                onClick={() => setAddonModalOpen(true)}
+                className="w-full justify-start gap-2 shadow-xs cursor-pointer"
+              >
+                <Database className="w-4 h-4" />
+                <span>Add Database</span>
+              </Button>
               <div className="w-full [&>*]:w-full">
                 <DeleteProjectButton projectId={project.id} projectName={project.name} />
               </div>
             </DropdownMenuContent>
           </DropdownMenu>
+
+          <CreateAddonModal
+            projectId={project.id}
+            open={addonModalOpen}
+            onOpenChange={setAddonModalOpen}
+            hideTrigger
+          />
         </div>
       </div>
 

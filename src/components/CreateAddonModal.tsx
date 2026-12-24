@@ -54,8 +54,20 @@ const ADDON_TYPES = [
   },
 ];
 
-export function CreateAddonModal({ projectId }: { projectId: string }) {
-  const [open, setOpen] = useState(false);
+export function CreateAddonModal({
+  projectId,
+  open: controlledOpen,
+  onOpenChange: setControlledOpen,
+  hideTrigger = false,
+}: {
+  projectId: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
+  const setOpen = setControlledOpen || setInternalOpen;
   const [type, setType] = useState("POSTGRESQL");
   const [name, setName] = useState("");
   const [isPublic, setIsPublic] = useState(true);
@@ -100,16 +112,18 @@ export function CreateAddonModal({ projectId }: { projectId: string }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant="outline"
-          onClick={() => handleOpen("POSTGRESQL", "")}
-          className="gap-2 shadow-xs cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Database</span>
-        </Button>
-      </DialogTrigger>
+      {!hideTrigger && (
+        <DialogTrigger asChild>
+          <Button
+            variant="outline"
+            onClick={() => handleOpen("POSTGRESQL", "")}
+            className="gap-2 shadow-xs cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Database</span>
+          </Button>
+        </DialogTrigger>
+      )}
 
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
