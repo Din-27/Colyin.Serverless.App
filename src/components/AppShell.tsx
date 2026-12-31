@@ -35,7 +35,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
-  const isAuthPage = pathname === "/login" || pathname === "/setup" || pathname.startsWith("/docs");
+  const isAuthPage =
+    pathname === "/login" ||
+    pathname === "/setup" ||
+    pathname.startsWith("/docs") ||
+    pathname.startsWith("/landing");
 
   useEffect(() => {
     if (isAuthPage) return;
